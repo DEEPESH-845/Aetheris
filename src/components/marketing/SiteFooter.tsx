@@ -35,11 +35,11 @@ export function SiteFooter() {
             <p className="text-sm font-medium text-ink">{col.title}</p>
             {col.links.map((l) =>
               "external" in l && l.external ? (
-                <a key={l.href} href={l.href} className="text-sm text-ink-muted hover:text-ink" rel="noreferrer" target="_blank">
+                <a key={l.href} href={l.href} className="link-draw w-fit text-sm text-ink-muted hover:text-ink" rel="noreferrer" target="_blank">
                   {l.label}
                 </a>
               ) : (
-                <Link key={l.href} href={l.href} className="text-sm text-ink-muted hover:text-ink">
+                <Link key={l.href} href={l.href} className="link-draw w-fit text-sm text-ink-muted hover:text-ink">
                   {l.label}
                 </Link>
               ),
