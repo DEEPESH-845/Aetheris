@@ -1,13 +1,14 @@
 "use client";
 
 import { useSimulationStore } from "@/store/useSimulationStore";
+import { CountUp } from "@/components/shared/CountUp";
 import { Panel } from "@/components/shared/Panel";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { cn } from "@/lib/utils";
 
 type Tone = "default" | "accent" | "danger";
 
-function Metric({ label, value, unit, tone = "default" }: { label: string; value: React.ReactNode; unit?: string; tone?: Tone }) {
+function Metric({ label, value, unit, tone = "default" }: { label: string; value: number; unit?: string; tone?: Tone }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5 px-4 py-2.5">
       <span className="truncate text-xs text-ink-muted">{label}</span>
@@ -17,7 +18,7 @@ function Metric({ label, value, unit, tone = "default" }: { label: string; value
           tone === "danger" ? "text-danger" : tone === "accent" ? "text-accent" : "text-ink",
         )}
       >
-        {value}
+        <CountUp value={value} />
         {unit && <span className="ml-1 text-ink-subtle">{unit}</span>}
       </span>
     </div>
