@@ -43,7 +43,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
         } catch {}
       }}
     >
-      {done ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+      {done ? <Check className="animate-in zoom-in-50 duration-150" aria-hidden="true" /> : <Copy aria-hidden="true" />}
       {done ? "Copied" : label}
     </Button>
   );

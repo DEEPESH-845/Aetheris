@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { HardDrives, Database, Cloud, ShieldCheck, Laptop, type Icon } from "@phosphor-icons/react";
-import { useSimulationStore, type NetworkNode } from "@/store/useSimulationStore";
+import { useSimulationStore, type NetworkNode, type Threat } from "@/store/useSimulationStore";
+import { gsap, useGSAP } from "@/lib/gsap-core";
 import { cn } from "@/lib/utils";
 
 const nodeIcons: Record<NetworkNode["type"], Icon> = {
@@ -32,9 +33,34 @@ const statusStyles: Record<NetworkNode["status"], { box: string; label: string }
   redirected: { box: "border-accent bg-accent-soft text-accent", label: "Redirected to twin" },
 };
 
+const TWIN_ROUTE = [nodePositions["honey-api-proxy"], nodePositions["honey-db-1"]];
+
+/** The attacker's session: runs from the edge to its target, then into the twin once redirected. Nodes cover it on arrival. */
+function SessionMarker({ target, status }: { target: string; status: Threat["status"] }) {
+  const dot = useRef<SVGCircleElement>(null);
+  const redirected = status === "MITIGATING";
+
+  useGSAP(
+    () => {
+      const at = nodePositions[target];
+      if (!at) return;
+      const [from, ...stops] = redirected ? [at, ...TWIN_ROUTE] : [nodePositions["fw-1"], at];
+      const attr = (p: { x: number; y: number }) => ({ cx: `${p.x}%`, cy: `${p.y}%` });
+      gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+        const tl = gsap.timeline().set(dot.current, { attr: attr(from), opacity: 1 });
+        stops.forEach((p) => tl.to(dot.current, { attr: attr(p), duration: 0.9, ease: "power2.inOut" }));
+        tl.set(dot.current, { opacity: 0 });
+      });
+    },
+    { dependencies: [target, redirected], revertOnUpdate: true },
+  );
+
+  return <circle ref={dot} cx="0%" cy="0%" r={4} opacity={0} className={redirected ? "fill-accent" : "fill-danger"} />;
+}
+
 interface NetworkTopologyProps {
   searchQuery?: string;
-  /** Static render for previews: no hover affordance. */
+  /** Previews pass false: no hover affordance, and the map shrinks to its container instead of scrolling. */
   interactive?: boolean;
 }
 
@@ -62,8 +88,8 @@ export function NetworkTopology({ searchQuery = "", interactive = true }: Networ
   }, [nodes, networkNodes, activeThreats]);
 
   return (
-    <div className="h-full w-full contain-inline-size overflow-x-auto overflow-y-hidden" role="img" aria-label="Network topology map">
-      <div className="relative h-full min-w-[520px]">
+    <div className="@container h-full w-full overflow-x-auto overflow-y-hidden" role="img" aria-label="Network topology map">
+      <div className={cn("relative h-full", interactive && "min-w-[520px]")}>
       <svg className="absolute inset-0 h-full w-full" aria-hidden="true">
         {edges.map((edge) => {
           const a = nodePositions[edge.from];
@@ -88,6 +114,9 @@ export function NetworkTopology({ searchQuery = "", interactive = true }: Networ
             />
           );
         })}
+        {activeThreats.map((t) => (
+          <SessionMarker key={t.id} target={t.targetNode} status={t.status} />
+        ))}
       </svg>
 
       {nodes.map((node) => {
@@ -99,12 +128,12 @@ export function NetworkTopology({ searchQuery = "", interactive = true }: Networ
         return (
           <div
             key={node.id}
-            className="absolute flex w-28 -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1.5"
+            className="absolute flex w-28 @max-[519px]:w-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1.5"
             style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
           >
             <div
               className={cn(
-                "flex size-11 items-center justify-center rounded-control border bg-surface-2 transition-[border-color,background-color,color] duration-200",
+                "relative flex size-11 items-center justify-center rounded-control border bg-surface-2 transition-[border-color,background-color,color] duration-200",
                 style.box,
                 node.isHoneyNode && node.status === "healthy" && "border-dashed border-accent/60 text-accent",
                 matched && "ring-2 ring-ring",
@@ -112,11 +141,18 @@ export function NetworkTopology({ searchQuery = "", interactive = true }: Networ
               )}
               title={`${node.label}: ${style.label}`}
             >
+              {node.status !== "healthy" && (
+                <span
+                  key={node.status}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-px animate-[state-ring_700ms_ease-out_both] rounded-control border border-current"
+                />
+              )}
               <NodeIcon size={20} aria-hidden="true" />
             </div>
             <div className="rounded-badge bg-surface px-1 text-center">
-              <div className="max-w-[6.5rem] text-xs leading-tight text-ink">{node.label}</div>
-              <div className="font-mono text-[11px] text-ink-subtle">
+              <div className="max-w-[6.5rem] text-xs leading-tight @max-[519px]:text-[10px] text-ink">{node.label}</div>
+              <div className="font-mono text-[11px] text-ink-subtle @max-[519px]:text-[10px] @max-[519px]:leading-tight">
                 {node.status === "healthy" ? `CPU ${node.cpuUsage}%` : style.label}
               </div>
             </div>

@@ -17,7 +17,7 @@ export function ActiveThreatsList() {
   return (
     <ul className="flex flex-col divide-y">
         {activeThreats.map((threat) => (
-          <li key={threat.id} className="animate-in fade-in duration-200 motion-reduce:animate-none">
+          <li key={threat.id} className="animate-in fade-in slide-in-from-top-1 duration-200 motion-reduce:animate-none">
             <button
               type="button"
               onClick={() => selectThreat(threat.id)}
@@ -36,7 +36,7 @@ export function ActiveThreatsList() {
               <StatusBadge label={threat.status} tone={statusTone[threat.status]} live={threat.status !== "RESOLVED"} />
             </div>
             {threat.mitigationAction && (
-              <p className="w-full rounded-control bg-accent-soft px-2.5 py-1.5 font-mono text-xs text-accent">
+              <p className="w-full animate-in fade-in slide-in-from-top-1 duration-200 rounded-control bg-accent-soft px-2.5 py-1.5 font-mono text-xs text-accent">
                 {threat.mitigationAction}
               </p>
             )}

@@ -28,15 +28,15 @@ export function AIReasoningStream() {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <ol className="flex shrink-0 items-center gap-1 overflow-x-auto border-b px-4 py-2 text-xs" aria-label="Reasoning phases">
+      <ol className="flex shrink-0 items-center gap-0.5 overflow-x-auto border-b px-3 py-2 text-xs" aria-label="Reasoning phases">
         {PHASES.map((phase, i) => {
           const isActive = i === currentIdx;
           const isPast = currentIdx > i;
           return (
-            <li key={phase.id} className="flex items-center gap-1">
+            <li key={phase.id} className="flex flex-1 items-center gap-0.5 last:flex-none">
               <span
                 className={cn(
-                  "flex items-center gap-1 whitespace-nowrap rounded-badge px-1.5 py-0.5",
+                  "flex items-center gap-0.5 whitespace-nowrap rounded-badge px-1 py-0.5 transition-[background-color,color] duration-200",
                   isActive && "bg-accent-soft text-accent",
                   isPast && "text-success",
                   !isActive && !isPast && "text-ink-subtle",
@@ -49,7 +49,11 @@ export function AIReasoningStream() {
                 )}
                 {phase.label}
               </span>
-              {i < PHASES.length - 1 && <span aria-hidden="true" className="h-px w-3 bg-border-strong" />}
+              {i < PHASES.length - 1 && (
+                <span aria-hidden="true" className="h-px min-w-1 flex-1 bg-border-strong">
+                  <span className={cn("block h-full origin-left bg-success transition-transform duration-250 ease-out-expo", isPast ? "scale-x-100" : "scale-x-0")} />
+                </span>
+              )}
             </li>
           );
         })}

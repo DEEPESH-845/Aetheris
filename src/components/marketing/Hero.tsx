@@ -83,10 +83,10 @@ export function Hero() {
       data-hero
       className="relative mx-auto grid max-w-[1200px] items-center gap-12 px-6 pt-16 pb-20 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-12 lg:gap-10 lg:pt-8"
     >
-      <div data-hero-copy className="flex flex-col items-start gap-6 lg:col-span-7">
+      <div data-hero-copy className="flex flex-col items-start gap-6 lg:col-span-6">
         <h1
           data-hero-title
-          className="text-display text-[clamp(2.4rem,4.8vw,3.6rem)] leading-[1.02] font-semibold tracking-[-0.02em] text-ink"
+          className="text-display text-[clamp(2.5rem,5.2vw,4.25rem)] leading-[1.02] font-semibold tracking-[-0.02em] text-ink"
         >
           Attackers break in.
           <br />
@@ -106,7 +106,7 @@ export function Hero() {
         </div>
       </div>
 
-      <div data-hero-preview-outer className="lg:col-span-5 [perspective:1400px]">
+      <div data-hero-preview-outer className="lg:col-span-6 [perspective:1400px]">
         <div data-hero-preview className="will-change-transform [transform-style:preserve-3d]">
           <LivePreview />
         </div>

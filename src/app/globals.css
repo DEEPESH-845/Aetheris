@@ -112,6 +112,16 @@
   .skip-link {
     @apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-control focus:bg-accent focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-accent-ink;
   }
+  /* Underline that draws from the left on hover, for text links */
+  .link-draw {
+    background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
+    transition:
+      background-size 250ms var(--ease-out-expo),
+      color 150ms;
+  }
+  .link-draw:hover {
+    background-size: 100% 1px;
+  }
   .text-display {
     font-family: var(--font-display);
     font-variation-settings: "opsz" 96, "wdth" 100;
@@ -131,10 +141,18 @@
   border: 2px solid var(--color-bg);
 }
 
+/* One-shot outline when a node changes state */
+@keyframes state-ring {
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   @keyframes dash {
     to {
-      stroke-dashoffset: -16;
+      stroke-dashoffset: -12;
     }
   }
   @keyframes marquee {

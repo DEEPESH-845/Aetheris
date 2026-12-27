@@ -43,9 +43,9 @@ export const CAMERA = {
   /** Start of the dolly as the scene fades in past the hero: detect, further back. */
   hero: { pos: [-5.8, 1.4, 24] as const, look: [-5.8, 0, -1] as const },
   /** Detect: production alone, centred around 70%. */
-  detect: { pos: [-3.4, 1.4, 17] as const, look: [-3.4, 0, -1] as const },
+  detect: { pos: [-5.4, 1.4, 17] as const, look: [-5.4, 0, -1] as const },
   /** Redirect and extract: both lattices in the right half. */
-  pair: { pos: [-3.6, 2.2, 34] as const, look: [-3.6, 0, -1] as const },
+  pair: { pos: [-5.1, 2.2, 34] as const, look: [-5.1, 0, -1] as const },
   /** Deceive: dolly into the twin. */
   twin: { pos: [2.4, 1.4, 19] as const, look: [2.4, 0.2, -1] as const },
   /** Closing call to action: the twin as the sandbox lab, right of the copy. */

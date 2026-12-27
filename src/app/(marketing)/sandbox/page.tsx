@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import { PageReveal } from "@/components/marketing/PageReveal";
+import { LivePreview } from "@/components/marketing/LivePreview";
 import { Button } from "@/components/ui/button";
 import { SeverityBadge, type Severity } from "@/components/shared/StatusBadge";
 
@@ -20,21 +22,24 @@ const VECTORS: { name: string; severity: Severity; body: string }[] = [
 
 export default function SandboxMarketingPage() {
   return (
-    <>
-      <section className="mx-auto max-w-[1200px] px-6 pt-20 pb-16">
+    <PageReveal>
+      <section className="mx-auto grid max-w-[1200px] items-center gap-12 px-6 pt-20 pb-16 lg:grid-cols-2 lg:gap-10">
         <div className="max-w-[60ch]">
-          <h1 className="text-display text-[clamp(2.25rem,4.4vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.02em] text-ink">
+          <h1 data-reveal-title className="text-display text-[clamp(2.25rem,4.4vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.02em] text-ink">
             Test the engine against real attack patterns
           </h1>
-          <p className="mt-6 text-[17px] leading-relaxed text-ink-muted">
+          <p data-reveal className="mt-6 text-[17px] leading-relaxed text-ink-muted">
             Fire a vector, then watch the kill chain get intercepted, redirected into a twin, and mined for indicators.
           </p>
-          <div className="mt-8">
+          <div data-reveal className="mt-8">
             <Button size="lg" render={<Link href="/dashboard/sandbox" />}>
               Open the sandbox lab
               <ArrowRight aria-hidden="true" />
             </Button>
           </div>
+        </div>
+        <div data-reveal>
+          <LivePreview />
         </div>
       </section>
 
@@ -43,7 +48,7 @@ export default function SandboxMarketingPage() {
           <h2 className="text-display text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.015em] text-ink">
             Attack vectors
           </h2>
-          <ul className="mt-10 grid gap-x-12 md:grid-cols-2">
+          <ul data-reveal-group className="mt-10 grid gap-x-12 md:grid-cols-2">
             {VECTORS.map((v) => (
               <li key={v.name} className="flex flex-col gap-2 border-t py-6">
                 <div className="flex items-center gap-3">
@@ -51,7 +56,7 @@ export default function SandboxMarketingPage() {
                   <SeverityBadge severity={v.severity} />
                 </div>
                 <p className="max-w-[55ch] text-base text-ink-muted">{v.body}</p>
-                <Link href="/dashboard/sandbox" className="mt-1 w-fit text-sm text-accent underline-offset-4 hover:underline">
+                <Link href="/dashboard/sandbox" className="link-draw mt-1 w-fit text-sm text-accent">
                   Open in sandbox lab
                 </Link>
               </li>
@@ -59,6 +64,6 @@ export default function SandboxMarketingPage() {
           </ul>
         </div>
       </section>
-    </>
+    </PageReveal>
   );
 }
