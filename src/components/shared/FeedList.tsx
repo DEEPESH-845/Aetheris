@@ -38,7 +38,7 @@ export function FeedList<T>({ items, getKey, render, emptyState, className, rowC
     >
       <ul className="flex flex-col">
         {items.map((item) => (
-          <li key={getKey(item)} className={cn("animate-in fade-in duration-200", rowClassName)}>
+          <li key={getKey(item)} className={cn("animate-in fade-in slide-in-from-bottom-1 duration-200", rowClassName)}>
             {render(item)}
           </li>
         ))}
