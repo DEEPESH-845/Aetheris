@@ -43,7 +43,7 @@ export default function DashboardPage() {
         <StatBlock label="AI confidence" value={confidence} unit="%" hint="Latest reasoning pass" />
       </Panel>
 
-      <div className="grid min-h-0 gap-4 lg:flex-1 lg:grid-cols-3">
+      <div className="grid min-h-0 grid-cols-1 gap-4 lg:flex-1 lg:grid-cols-3">
         <div className="flex min-h-0 flex-col gap-4 lg:col-span-2">
           <Panel className="min-h-[300px] flex-1">
             <PanelHeader title="Deception map" description="Production on the left, twins on the right" actions={<StatusBadge label="Simulated" tone="accent" live />} />
