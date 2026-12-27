@@ -153,7 +153,7 @@ export default function SandboxPage() {
                 aria-label={`Fire ${vector.name}`}
                 title={vector.description}
                 className={cn(
-                  "flex h-full w-full flex-col items-start gap-3 rounded-panel border bg-surface p-4 text-left transition-[background-color,border-color,transform] duration-150 ease-out-expo hover:bg-surface-2 active:translate-y-px",
+                  "flex h-full w-full flex-col items-start gap-3 rounded-panel border bg-surface p-4 text-left transition-[background-color,border-color,transform] duration-150 ease-out-expo hover:border-border-strong hover:bg-surface-2 active:scale-[0.98]",
                   fired && "border-accent ring-2 ring-ring",
                 )}
               >
