@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check } from "@phosphor-icons/react";
 import { SignInButton, useAuth } from "@clerk/nextjs";
+import { PageReveal } from "@/components/marketing/PageReveal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -115,12 +116,13 @@ export default function PricingPage() {
   }
 
   return (
+    <PageReveal>
     <section className="mx-auto max-w-[1200px] px-6 pt-20 pb-[clamp(4rem,8vw,7rem)]">
       <div className="max-w-[60ch]">
-        <h1 className="text-display text-[clamp(2.25rem,4.4vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.02em] text-ink">
+        <h1 data-reveal-title className="text-display text-[clamp(2.25rem,4.4vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.02em] text-ink">
           Pricing
         </h1>
-        <p className="mt-6 text-[17px] leading-relaxed text-ink-muted">
+        <p data-reveal className="mt-6 text-[17px] leading-relaxed text-ink-muted">
           {billingEnabled ? "Start free. Every paid plan includes a 14-day trial." : "Self-serve billing opens with the first production release. Paid plans are available through sales today."}
         </p>
       </div>
@@ -134,11 +136,11 @@ export default function PricingPage() {
         </div>
       )}
 
-      <ul className="mt-12 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <ul data-reveal-group className="mt-12 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {plans.map((plan) => (
           <li
             key={plan.id}
-            className={cn("flex flex-col rounded-panel border bg-surface p-6", plan.recommended && "border-accent")}
+            className={cn("flex flex-col rounded-panel border bg-surface p-6 transition-[background-color,border-color] duration-150 hover:bg-surface-2", plan.recommended ? "border-accent" : "hover:border-border-strong")}
           >
             <div className="flex items-center justify-between">
               <h2 className="text-base font-medium text-ink">{plan.name}</h2>
@@ -176,5 +178,6 @@ export default function PricingPage() {
         </Button>
       </div>
     </section>
+    </PageReveal>
   );
 }
