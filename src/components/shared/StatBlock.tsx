@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { CountUp } from "./CountUp";
 
 export type Tone = "default" | "accent" | "danger" | "success";
 
@@ -24,7 +25,7 @@ export function StatBlock({ label, value, unit, tone = "default", hint, classNam
     <div className={cn("flex min-w-0 flex-col gap-1 p-4", className)}>
       <span className="text-sm text-ink-muted">{label}</span>
       <span className={cn("font-mono text-2xl leading-none tabular-nums", toneText[tone])}>
-        {value}
+        {Number.isInteger(value) ? <CountUp value={value as number} /> : value}
         {unit && <span className="ml-1 text-sm text-ink-subtle">{unit}</span>}
       </span>
       {hint && <span className="text-xs text-ink-subtle">{hint}</span>}
