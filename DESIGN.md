@@ -115,7 +115,18 @@ Icons: Phosphor (`@phosphor-icons/react`), weight `regular` at 16px in UI, `duot
 
 ## Motion
 
-Product: 150ms hover, 200ms state change, 250ms panel/drawer. Easing `cubic-bezier(0.16, 1, 0.3, 1)`. Animate `transform`, `opacity`, `background-color`, `border-color` only; never `transition: all`. No page-load choreography in the dashboard; content renders immediately, live rows fade in over 200ms.
+Product: 150ms hover, 200ms state change, 250ms panel/drawer. Easing `cubic-bezier(0.16, 1, 0.3, 1)`. Animate `transform`, `opacity`, `background-color`, `border-color` only; never `transition: all`. No page-load choreography in the dashboard; content renders immediately, live rows fade in over 200ms and travel at most 4px.
+
+Product micro-interactions, each tied to a state change:
+
+- Numbers (`CountUp`): integers roll to their new value over 400ms. The first value renders immediately.
+- Sidebar selection: one marker slides to the current route in 250ms.
+- Map session marker: a dot per active threat travels from the edge to its target, then into the twin once redirected. Danger before the redirect, amber after.
+- Map node: one outline ring expands once when a node changes state.
+- Reasoning rail: the connector fills green as each phase completes.
+- Buttons compress to 97% while pressed. A trailing icon on a large button moves 2px on hover.
+
+Dashboard code imports GSAP from `src/lib/gsap-core.ts`, marketing code from `src/lib/gsap.ts`, so the scroll and text plugins stay out of the dashboard bundle.
 
 Marketing (landing page): motion is the product story, driven by GSAP and one three.js scene.
 The scene ("the lure") is a fixed WebGL layer behind the page.
@@ -132,13 +143,15 @@ Every element in it stands for one thing in the product, and each appears only i
 It is the only decorative 3D on the site; other marketing pages stay flat.
 
 - Hero: the product alone, no scene. Headline lines rise out of line masks (1.1s, 90ms stagger, `expo.out`), body and actions follow, the live preview settles from a 14 degree tilt to 4 degrees and leans at most 3 degrees toward the pointer. The scene layer is hidden and paused while the hero is in view and fades in over the hero's second half, fully on when the story pins.
-- How it works: pinned for 400vh; scroll scrubs the scene through detect, redirect, deceive, extract and crossfades the step copy at each quarter. Progress hairlines under the steps fill in amber.
-- Capabilities and CTA: one fade-up on enter, `once`. Cards tilt at most 4 degrees toward the pointer on hover.
+- How it works: pinned for 400vh; scroll scrubs the scene through detect, redirect, deceive, extract and crossfades the step copy at each quarter. Progress hairlines under the steps fill in amber and are buttons that scroll to their stage.
+- Site header: one amber underline rests on the current page and follows the pointer or keyboard focus.
+- Capabilities and CTA: one fade-up on enter, `once`. The captured session replays line by line. Cards tilt at most 4 degrees toward the pointer on hover.
 - Scroll is inertial (ScrollSmoother, 1.1s) on the marketing site only.
 - Scene rules: colors are the tokens only (`--surface-2` faces, `--border-strong` edges, amber for the twin and packet, danger for the compromised cell). No bloom, glow, scanlines, or glass. Depth from fog and edge contrast. The canvas stops rendering while an opaque section covers it.
 - Logo marquee is the only infinite loop besides the scene's idle packet (paused under reduced motion).
 
 Marketing (other pages): one hero reveal (headline, body, actions; 600ms, 60ms stagger) and at most three `whileInView` fade-ups, `once: true`.
+These live in `PageReveal`; pages opt in with `data-reveal-*` attributes.
 
 `prefers-reduced-motion: reduce` collapses every animation to instant or crossfade.
 On the landing page it also disables the smoother and the pin, renders the steps as a static list, and leaves the scene on one still frame.
