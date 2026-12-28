@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "Aetheris plans from free evaluation to fully autonomous enterprise SOC deployments. Every paid plan includes a 14-day trial.",
+  description: "Aetheris plans by number of sensors, daily events and session history. The first sensor is free.",
 };
 
 export default function PricingLayout({ children }: { children: React.ReactNode }) {
