@@ -2,15 +2,15 @@ import { TRPCError } from "@trpc/server";
 import { router, protectedProcedure, adminProcedure } from "../trpc";
 import { z } from "zod";
 import { orgSettingsSchema, parseOrgSettings } from "@/lib/org-settings";
-import { sendEmail } from "../email";
+import { PLAN_LIMITS } from "@/lib/plan-limits";
+import { escapeHtml, sendEmail } from "../email";
 import { env } from "@/env";
-
-const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 export const orgRouter = router({
   getCurrent: protectedProcedure.query(async ({ ctx }) => {
     return ctx.prisma.organization.findUnique({
       where: { id: ctx.orgId },
+      omit: { alertSlackUrl: true },
       include: {
         members: { include: { user: true, team: true } },
         _count: { select: { simulations: true, auditLogs: true } },
@@ -24,6 +24,7 @@ export const orgRouter = router({
       const org = await ctx.prisma.organization.update({
         where: { id: ctx.orgId },
         data: { name: input.name },
+        omit: { alertSlackUrl: true },
       });
       await ctx.prisma.auditLog.create({
         data: { orgId: ctx.orgId, userId: ctx.userId, action: "org.updated", resource: ctx.orgId, ip: ctx.ip, details: { name: input.name } },
@@ -64,6 +65,16 @@ export const orgRouter = router({
       const token = crypto.randomBytes(32).toString("hex");
       const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
       const email = input.email.toLowerCase();
+
+      const org = await ctx.prisma.organization.findUniqueOrThrow({ where: { id: ctx.orgId }, select: { plan: true } });
+      const seats = PLAN_LIMITS[org.plan].members;
+      const [members, pending] = await Promise.all([
+        ctx.prisma.membership.count({ where: { orgId: ctx.orgId } }),
+        ctx.prisma.invitation.count({ where: { orgId: ctx.orgId, acceptedAt: null, expiresAt: { gt: new Date() }, email: { not: email } } }),
+      ]);
+      if (seats !== -1 && members + pending >= seats) {
+        throw new TRPCError({ code: "FORBIDDEN", message: `Your plan includes ${seats} seats. Remove a member or pending invite, or upgrade.` });
+      }
 
       const invitation = await ctx.prisma.invitation.upsert({
         where: { orgId_email: { orgId: ctx.orgId, email } },

@@ -1,5 +1,5 @@
 import { router, protectedProcedure } from "../trpc";
-import { PLAN_LIMITS } from "@/lib/stripe";
+import { PLAN_LIMITS } from "@/lib/plan-limits";
 
 export const billingRouter = router({
   getSubscription: protectedProcedure.query(async ({ ctx }) => {
