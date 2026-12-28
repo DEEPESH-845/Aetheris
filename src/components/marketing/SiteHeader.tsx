@@ -12,7 +12,7 @@ import { EASE, gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap-core";
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { label: "Architecture", href: "/architecture" },
+  { label: "How it works", href: "/architecture" },
   { label: "Capabilities", href: "/#capabilities" },
   { label: "Sandbox", href: "/sandbox" },
   { label: "Pricing", href: "/pricing" },

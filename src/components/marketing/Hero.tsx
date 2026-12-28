@@ -90,18 +90,18 @@ export function Hero() {
         >
           Attackers break in.
           <br />
-          They never reach production.
+          They land in a decoy.
         </h1>
         <p className="max-w-[52ch] text-[17px] leading-relaxed text-ink-muted">
-          Aetheris detects the intrusion, reroutes the session into an AI-built twin, and captures the tooling while it happens.
+          Run one container on a spare host. It looks like a server worth breaking into, records everyone who tries, and alerts you.
         </p>
         <div className="flex flex-wrap gap-3">
-          <Button size="lg" render={<Link href="/dashboard" />}>
-            Open dashboard
+          <Button size="lg" render={<Link href="/dashboard/sensors" />}>
+            Set up a sensor
             <ArrowRight aria-hidden="true" />
           </Button>
           <Button size="lg" variant="ghost" render={<Link href="/architecture" />}>
-            Read the architecture
+            See how it works
           </Button>
         </div>
       </div>
