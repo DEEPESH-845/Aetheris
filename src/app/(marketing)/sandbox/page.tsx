@@ -8,7 +8,7 @@ import { SeverityBadge, type Severity } from "@/components/shared/StatusBadge";
 
 export const metadata: Metadata = {
   title: "Sandbox",
-  description: "Six attack vectors you can fire at the Aetheris engine and watch the deception handoff in real time.",
+  description: "Six simulated attack patterns you can run in the Aetheris dashboard without a sensor.",
 };
 
 const VECTORS: { name: string; severity: Severity; body: string }[] = [
@@ -26,10 +26,10 @@ export default function SandboxMarketingPage() {
       <section className="mx-auto grid max-w-[1200px] items-center gap-12 px-6 pt-20 pb-16 lg:grid-cols-2 lg:gap-10">
         <div className="max-w-[60ch]">
           <h1 data-reveal-title className="text-display text-[clamp(2.25rem,4.4vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.02em] text-ink">
-            Test the engine against real attack patterns
+            Practise on simulated attacks
           </h1>
           <p data-reveal className="mt-6 text-[17px] leading-relaxed text-ink-muted">
-            Fire a vector, then watch the kill chain get intercepted, redirected into a twin, and mined for indicators.
+            Pick an attack pattern and follow it from the first signal to the response. Everything here is simulated, so you do not need a sensor.
           </p>
           <div data-reveal className="mt-8">
             <Button size="lg" render={<Link href="/dashboard/sandbox" />}>
@@ -46,7 +46,7 @@ export default function SandboxMarketingPage() {
       <section className="border-t">
         <div className="mx-auto max-w-[1200px] px-6 py-[clamp(4rem,8vw,7rem)]">
           <h2 className="text-display text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.015em] text-ink">
-            Attack vectors
+            Attack patterns
           </h2>
           <ul data-reveal-group className="mt-10 grid gap-x-12 md:grid-cols-2">
             {VECTORS.map((v) => (
