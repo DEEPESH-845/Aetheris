@@ -11,7 +11,7 @@ export async function POST() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   if (!isStripeConfigured()) {
-    return NextResponse.json({ code: "BILLING_UNAVAILABLE", error: "Self-serve billing is not available yet. Contact sales@aetheris.ai for access." }, { status: 503 });
+    return NextResponse.json({ code: "BILLING_UNAVAILABLE", error: "Self-serve billing is not available yet. Contact us for access." }, { status: 503 });
   }
 
   try {
