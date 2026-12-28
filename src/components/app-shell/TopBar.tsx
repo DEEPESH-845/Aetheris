@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { UserButton } from "@clerk/nextjs";
 import { List, MagnifyingGlass, ShieldSlash } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
-import { NAV_GROUPS, isActiveRoute } from "@/lib/nav";
+import { NAV_GROUPS, isActiveRoute, isSimulatedRoute } from "@/lib/nav";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 
 interface TopBarProps {
@@ -15,6 +15,7 @@ interface TopBarProps {
 
 export function TopBar({ onOpenPalette, onOpenMobileNav, onForceDefense }: TopBarProps) {
   const pathname = usePathname();
+  const simulated = isSimulatedRoute(pathname);
   const group = NAV_GROUPS.find((g) => g.items.some((i) => isActiveRoute(pathname, i.href)));
   const page = group?.items.find((i) => isActiveRoute(pathname, i.href));
 
@@ -50,7 +51,7 @@ export function TopBar({ onOpenPalette, onOpenMobileNav, onForceDefense }: TopBa
       </div>
 
       <div className="flex items-center gap-2">
-        <StatusBadge label="Demo data" tone="accent" className="hidden sm:inline-flex" />
+        {simulated && <StatusBadge label="Demo data" tone="accent" className="hidden sm:inline-flex" />}
         <Button variant="secondary" size="sm" onClick={onOpenPalette} className="gap-2" aria-label="Search and commands">
           <MagnifyingGlass aria-hidden="true" />
           <span className="hidden sm:inline">Search</span>
@@ -58,10 +59,12 @@ export function TopBar({ onOpenPalette, onOpenMobileNav, onForceDefense }: TopBa
             ⌘K
           </kbd>
         </Button>
-        <Button variant="danger" size="sm" onClick={onForceDefense} aria-label="Force defense">
-          <ShieldSlash aria-hidden="true" />
-          <span className="hidden sm:inline">Force defense</span>
-        </Button>
+        {simulated && (
+          <Button variant="danger" size="sm" onClick={onForceDefense} aria-label="Force defense">
+            <ShieldSlash aria-hidden="true" />
+            <span className="hidden sm:inline">Force defense</span>
+          </Button>
+        )}
         <UserButton appearance={{ elements: { avatarBox: "size-7 rounded-control" } }} />
       </div>
     </header>
