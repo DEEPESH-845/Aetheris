@@ -1,12 +1,13 @@
 import "server-only";
 import { z } from "zod";
+import { APP_URL } from "@/lib/site";
 
 const optionalUrl = z.string().url().optional().or(z.literal("").transform(() => undefined));
 
 const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
-  NEXT_PUBLIC_APP_URL: z.string().url().default("http://localhost:3000"),
+  NEXT_PUBLIC_APP_URL: z.string().url().default(APP_URL),
   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: z.string().min(1, "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY is required"),
   CLERK_SECRET_KEY: z.string().min(1, "CLERK_SECRET_KEY is required"),
   NEXT_PUBLIC_BACKEND_WS_URL: optionalUrl,
@@ -16,7 +17,7 @@ const schema = z.object({
   // Set by the Resend marketplace integration. Absent locally: invites are shared by link instead.
   RESEND_API_KEY: z.string().optional().or(z.literal("").transform(() => undefined)),
   CRON_SECRET: z.string().optional().or(z.literal("").transform(() => undefined)),
-  EMAIL_FROM: z.string().default("Aetheris <noreply@aetheris.dev>"),
+  EMAIL_FROM: z.string().optional(),
 });
 
 const parsed = schema.safeParse(process.env);
