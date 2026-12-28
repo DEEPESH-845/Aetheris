@@ -5,10 +5,11 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowSquareOut, ArrowUpRight, CheckCircle, XCircle } from "@phosphor-icons/react";
 import { useSubscription } from "@/hooks/useSubscription";
+import { formatNumber } from "@/lib/format";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Panel, PanelBody, PanelHeader } from "@/components/shared/Panel";
 import { PlanBadge } from "@/components/shared/PlanBadge";
-import { StatBlock } from "@/components/shared/StatBlock";
+import { StatBlock, statGrid } from "@/components/shared/StatBlock";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -138,17 +139,17 @@ function BillingContent() {
       {limits && (
         <Panel>
           <PanelHeader title="Usage limits" />
-          <div className="grid grid-cols-2 divide-y md:grid-cols-4 md:divide-x md:divide-y-0">
+          <div className={statGrid}>
             {[
-              { label: "Simulations", value: limits.simulations, unit: "per month" },
-              { label: "Sandbox twins", value: limits.twins, unit: "per month" },
-              { label: "API calls", value: limits.apiCalls, unit: "per month" },
+              { label: "Sensors", value: limits.sensors },
+              { label: "Events per sensor", value: limits.eventsPerSensorPerDay, unit: "per day" },
               { label: "Team members", value: limits.members },
+              { label: "Session history", value: limits.retentionDays, unit: "days" },
             ].map((item) => (
               <StatBlock
                 key={item.label}
                 label={item.label}
-                value={item.value === -1 ? "Unlimited" : item.value}
+                value={item.value === -1 ? "Unlimited" : formatNumber(item.value)}
                 unit={item.value === -1 ? undefined : item.unit}
               />
             ))}
@@ -160,7 +161,7 @@ function BillingContent() {
         <Panel>
           <PanelHeader
             title={plan === "FREE" ? "Upgrade" : "Upgrade your plan"}
-            description={plan === "FREE" ? "Unlock the AI core, autonomous defense, and team seats." : "More capacity and features as the team grows."}
+            description="More sensors, longer session history and a bigger team."
           />
           <PanelBody className="flex flex-wrap gap-2">
             {upgrades.map((u) => (
