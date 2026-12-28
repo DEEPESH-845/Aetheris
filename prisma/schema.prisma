@@ -34,6 +34,8 @@ model Organization {
   stripePriceId         String?
   trialEndsAt           DateTime?
   settings              Json     @default("{}")
+  // A Slack webhook URL is a credential: only the admin-gated alert procedures may return it.
+  alertSlackUrl         String?
   logoUrl               String?
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
@@ -45,6 +47,8 @@ model Organization {
   apiKeys               ApiKey[]
   simulations           Simulation[]
   invitations           Invitation[]
+  sensors               Sensor[]
+  decoySessions         DecoySession[]
 
 }
 
@@ -192,6 +196,61 @@ model SandboxTwin {
   simulation      Simulation @relation(fields: [simulationId], references: [id], onDelete: Cascade)
 
   @@index([simulationId])
+}
+
+// ─── Decoy sensors ─────────────────────────────────────────────────────────────
+
+model Sensor {
+  id          String    @id @default(cuid())
+  orgId       String
+  name        String
+  keyHash     String    @unique
+  keyPrefix   String
+  lastSeenAt  DateTime?
+  lastAlertAt DateTime?
+  // Daily event quota: usageCount applies to usageDay (UTC, YYYY-MM-DD) only.
+  usageDay    String    @default("")
+  usageCount  Int       @default(0)
+  createdAt   DateTime  @default(now())
+
+  org      Organization   @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  sessions DecoySession[]
+
+  @@index([orgId])
+}
+
+model DecoySession {
+  id          String    @id @default(cuid())
+  orgId       String
+  sensorId    String
+  externalId  String
+  protocol    String
+  sourceIp    String
+  loggedIn    Boolean   @default(false)
+  startedAt   DateTime
+  lastEventAt DateTime
+  endedAt     DateTime?
+
+  org    Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  sensor Sensor       @relation(fields: [sensorId], references: [id], onDelete: Cascade)
+  events DecoyEvent[]
+
+  @@unique([sensorId, externalId])
+  @@index([orgId, startedAt])
+}
+
+model DecoyEvent {
+  id         String   @id @default(cuid())
+  sessionId  String
+  externalId String
+  ts         DateTime
+  kind       String
+  data       Json
+
+  session DecoySession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, externalId])
+  @@index([sessionId, ts])
 }
 
 // ─── API Keys ──────────────────────────────────────────────────────────────────
