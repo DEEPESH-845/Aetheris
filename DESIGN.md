@@ -108,6 +108,7 @@ Built on shadcn/ui (base-nova style, `@base-ui/react`) with tokens overridden; n
 - `Skeleton`: shape-matched blocks, 4px radius, `surface-2` shimmer disabled under reduced motion.
 - Forms: label above input, helper below, error below in `--danger`, `autocomplete` and `name` on every input.
 - Tables: sticky header, 12px uppercase column headers, mono numerics right-aligned, hover row `surface-2`, selected row `surface-3`.
+  Below `md`, hide secondary columns and fold the one that matters under the first cell instead of scrolling sideways.
 - Feeds/logs: mono 12px, timestamp column fixed width, newest at the bottom with auto-scroll that pauses when the user scrolls up.
 - Command palette (`⌘K`): navigation across all dashboard routes plus actions (run vector, force handoff).
 
@@ -148,7 +149,7 @@ It is the only decorative 3D on the site; other marketing pages stay flat.
 - Capabilities and CTA: one fade-up on enter, `once`. The captured session replays line by line. Cards tilt at most 4 degrees toward the pointer on hover.
 - Scroll is inertial (ScrollSmoother, 1.1s) on the marketing site only.
 - Scene rules: colors are the tokens only (`--surface-2` faces, `--border-strong` edges, amber for the twin and packet, danger for the compromised cell). No bloom, glow, scanlines, or glass. Depth from fog and edge contrast. The canvas stops rendering while an opaque section covers it.
-- Logo marquee is the only infinite loop besides the scene's idle packet (paused under reduced motion).
+- The scene's idle packet is the only infinite loop (paused under reduced motion).
 
 Marketing (other pages): one hero reveal (headline, body, actions; 600ms, 60ms stagger) and at most three `whileInView` fade-ups, `once: true`.
 These live in `PageReveal`; pages opt in with `data-reveal-*` attributes.
@@ -160,5 +161,4 @@ On the landing page it also disables the smoother and the pin, renders the steps
 
 The product is the imagery.
 Marketing hero embeds the real `NetworkTopology` and live threat feed driven by the same simulation engine as the dashboard.
-Stack logos come from `simple-icons` SVG paths, rendered in `--ink-muted`.
 No stock photography, no generated illustrations, no div-built mockups.

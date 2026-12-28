@@ -3,7 +3,7 @@
 import { useSimulationStore } from "@/store/useSimulationStore";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Panel, PanelBody, PanelHeader } from "@/components/shared/Panel";
-import { StatBlock } from "@/components/shared/StatBlock";
+import { StatBlock, statGrid } from "@/components/shared/StatBlock";
 import { ThreatScoreChart } from "@/components/visualization/ThreatScoreChart";
 import { NetworkTrafficChart } from "@/components/visualization/NetworkTrafficChart";
 
@@ -23,7 +23,7 @@ export default function AnalyticsPage() {
     <div className="flex flex-col gap-4">
       <PageHeader title="Analytics" description="Incident volume, severity mix, and how the model has performed this session." />
 
-      <Panel className="grid grid-cols-2 divide-y md:divide-y-0 lg:grid-cols-4 lg:divide-x">
+      <Panel className={statGrid}>
         <StatBlock label="Incidents" value={total} />
         <StatBlock label="Critical" value={critical} tone={critical > 0 ? "danger" : "default"} />
         <StatBlock label="High" value={high} tone={high > 0 ? "accent" : "default"} />

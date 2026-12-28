@@ -17,9 +17,11 @@ export function formatNumber(n: number, opts?: Intl.NumberFormatOptions) {
 
 export function formatRelative(ts: number, now = Date.now()) {
   const s = Math.round((ts - now) / 1000);
+  if (Math.abs(s) < 5) return "just now";
   if (Math.abs(s) < 60) return rel.format(s, "second");
   if (Math.abs(s) < 3600) return rel.format(Math.round(s / 60), "minute");
-  return rel.format(Math.round(s / 3600), "hour");
+  if (Math.abs(s) < 86_400) return rel.format(Math.round(s / 3600), "hour");
+  return rel.format(Math.round(s / 86_400), "day");
 }
 
 export function formatDuration(ms: number) {

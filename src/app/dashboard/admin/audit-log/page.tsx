@@ -63,17 +63,23 @@ export default function AuditLogPage() {
                 <TableRow>
                   <TableHead>Action</TableHead>
                   <TableHead>Resource</TableHead>
-                  <TableHead>IP</TableHead>
-                  <TableHead className="text-right">When</TableHead>
+                  <TableHead className="max-md:hidden">IP</TableHead>
+                  <TableHead className="text-right max-md:hidden">When</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {logs.map((log) => (
                   <TableRow key={log.id}>
-                    <TableCell className={cn("font-mono text-xs", actionTone[log.action] ?? "text-ink")}>{log.action}</TableCell>
-                    <TableCell className="font-mono text-xs text-ink-muted">{log.resource}</TableCell>
-                    <TableCell className="font-mono text-xs text-ink-subtle">{log.ip ?? ""}</TableCell>
-                    <TableCell className="text-right font-mono text-xs text-ink-muted">{dateTime.format(new Date(log.createdAt))}</TableCell>
+                    <TableCell className={cn("font-mono text-xs", actionTone[log.action] ?? "text-ink")}>
+                      {log.action}
+                      <div className="mt-1 text-ink-muted md:hidden">{dateTime.format(new Date(log.createdAt))}</div>
+                    </TableCell>
+                    <TableCell className="font-mono text-xs text-ink-muted max-md:break-all max-md:whitespace-normal">
+                      {log.resource}
+                      {log.ip && <div className="mt-1 text-ink-subtle md:hidden">{log.ip}</div>}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs text-ink-subtle max-md:hidden">{log.ip ?? ""}</TableCell>
+                    <TableCell className="text-right font-mono text-xs text-ink-muted max-md:hidden">{dateTime.format(new Date(log.createdAt))}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

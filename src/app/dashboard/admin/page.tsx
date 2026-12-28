@@ -14,7 +14,7 @@ const adminLinks: { href: string; label: string; icon: Icon; description: string
   { href: "/dashboard/admin/members", label: "Team members", icon: Users, description: "Invite people and manage roles" },
   { href: "/dashboard/admin/billing", label: "Billing", icon: CreditCard, description: "Subscription, invoices, payment method" },
   { href: "/dashboard/admin/audit-log", label: "Audit log", icon: ClipboardText, description: "Every administrative action, with who and when" },
-  { href: "/dashboard/analytics", label: "Analytics", icon: ChartBar, description: "Threat trends and platform usage" },
+  { href: "/dashboard/analytics", label: "Analytics", icon: ChartBar, description: "Threat trends from the simulation" },
 ];
 
 export default function AdminPage() {

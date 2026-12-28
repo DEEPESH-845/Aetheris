@@ -32,7 +32,7 @@ function TwinCard({ twin }: { twin: SandboxTwin }) {
   return (
     <Panel className="animate-in fade-in duration-200">
       <PanelHeader title={twin.id} description={`${twin.vmName} on ${twin.vmNode}`} actions={<LifecycleBadge state={twin.lifecycle} />} />
-      <dl className="grid grid-cols-4 divide-x border-b text-xs">
+      <dl className="grid grid-cols-[1fr_1fr_1fr_auto] divide-x border-b text-xs">
         {[
           ["vCPU", twin.vCpus],
           ["RAM", `${twin.ramGb}\u00a0GB`],

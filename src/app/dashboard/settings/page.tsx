@@ -68,7 +68,7 @@ export default function SettingsPage() {
         description="How aggressively the engine acts, and which sensors feed it."
         actions={
           <div className="flex items-center gap-3">
-            <span aria-live="polite" className={cn("text-sm", update.error ? "text-danger" : "text-success")}>
+            <span aria-live="polite" className={cn("text-sm max-sm:order-last", update.error ? "text-danger" : "text-success")}>
               {update.error ? update.error.message : saved ? "Saved" : ""}
             </span>
             <Button type="submit" disabled={update.isPending}>

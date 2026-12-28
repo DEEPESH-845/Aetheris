@@ -43,7 +43,7 @@ export function AIReasoningStream() {
                 )}
                 aria-current={isActive ? "step" : undefined}
               >
-                {isPast && <Check size={12} aria-hidden="true" />}
+                {isPast && <Check size={12} aria-hidden="true" className="max-sm:hidden" />}
                 {isActive && isThinking && (
                   <span aria-hidden="true" className="size-1.5 rounded-full bg-accent animate-pulse" />
                 )}

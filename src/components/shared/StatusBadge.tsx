@@ -43,12 +43,13 @@ interface StatusBadgeProps {
 }
 
 export function StatusBadge({ label, tone = "neutral", live = false, className }: StatusBadgeProps) {
+  const text = label.toLowerCase().replace(/_/g, " ");
   return (
-    <Badge variant={toneVariant[tone]} className={cn("capitalize", className)}>
+    <Badge variant={toneVariant[tone]} className={className}>
       {live && (
         <span aria-hidden="true" className={cn("size-1.5 rounded-full animate-pulse", dotColor[tone])} />
       )}
-      {label.toLowerCase().replace(/_/g, " ")}
+      {text.charAt(0).toUpperCase() + text.slice(1)}
     </Badge>
   );
 }

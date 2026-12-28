@@ -4,7 +4,7 @@ import { Graph, Prohibit, ShieldCheck, ShieldWarning, XCircle, type Icon } from 
 import { useSimulationStore, type DefensiveActionType, type DefensiveOperation } from "@/store/useSimulationStore";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Panel, PanelBody, PanelHeader } from "@/components/shared/Panel";
-import { StatBlock } from "@/components/shared/StatBlock";
+import { StatBlock, statGrid } from "@/components/shared/StatBlock";
 import { StatusBadge, type StateTone } from "@/components/shared/StatusBadge";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { FeedList } from "@/components/shared/FeedList";
@@ -59,7 +59,7 @@ export default function DefensiveOpsPage() {
         description={autonomous ? "Countermeasures the system has taken on its own, and what they touched." : "Proposed countermeasures wait here for your approval before anything runs."}
       />
 
-      <Panel className="grid grid-cols-4 divide-x">
+      <Panel className={statGrid}>
         <StatBlock label="Awaiting approval" value={awaiting.length} tone={awaiting.length > 0 ? "accent" : "default"} />
         <StatBlock label="In progress" value={active.length} tone={active.length > 0 ? "accent" : "default"} />
         <StatBlock label="Completed" value={completed.length} tone="success" />

@@ -8,48 +8,29 @@ import { SignInButton, useAuth } from "@clerk/nextjs";
 import { PageReveal } from "@/components/marketing/PageReveal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { formatNumber } from "@/lib/format";
+import { PLAN_LIMITS } from "@/lib/plan-limits";
+import { CONTACT_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 type PlanId = "FREE" | "STARTER" | "PRO" | "BUSINESS";
 
-const plans: { id: PlanId; name: string; price: string; period: string; description: string; features: string[]; cta: string; recommended?: boolean }[] = [
-  {
-    id: "FREE",
-    name: "Free",
-    price: "$0",
-    period: "forever",
-    description: "For evaluation and individual researchers.",
-    features: ["Command center (read-only)", "3 simulations per month", "1 sandbox twin", "Basic threat monitoring", "Community support"],
-    cta: "Get started",
-  },
-  {
-    id: "STARTER",
-    name: "Starter",
-    price: "$29",
-    period: "per month",
-    description: "For small SOC teams starting with deception.",
-    features: ["Everything in Free", "25 simulations per month", "5 sandbox twins", "3 attack vectors", "Basic analytics", "Email support, 48h"],
-    cta: "Start free trial",
-  },
-  {
-    id: "PRO",
-    name: "Pro",
-    price: "$99",
-    period: "per month",
-    description: "For mid-size teams that want the full reasoning view.",
-    features: ["Everything in Starter", "100 simulations per month", "20 sandbox twins", "All 6 attack vectors", "Reasoning stream and attacker profiles", "30-day audit log", "Priority support, 24h"],
-    cta: "Start free trial",
-    recommended: true,
-  },
-  {
-    id: "BUSINESS",
-    name: "Business",
-    price: "$299",
-    period: "per month",
-    description: "For enterprise SOCs running fully autonomous.",
-    features: ["Everything in Pro", "Unlimited simulations", "50 sandbox twins", "Team management, 50 seats", "365-day audit log", "Phone support, 4h"],
-    cta: "Start free trial",
-  },
+const features = (id: PlanId) => {
+  const { sensors, eventsPerSensorPerDay, members, retentionDays } = PLAN_LIMITS[id];
+  return [
+    sensors === 1 ? "1 sensor" : `${sensors} sensors`,
+    `${formatNumber(eventsPerSensorPerDay)} events per sensor per day`,
+    `${retentionDays} days of session history`,
+    `${members} team members`,
+    "Email and Slack alerts",
+  ];
+};
+
+const plans: { id: PlanId; name: string; price: string; period: string; description: string; cta: string; recommended?: boolean }[] = [
+  { id: "FREE", name: "Free", price: "$0", period: "forever", description: "One decoy, to see who comes knocking.", cta: "Get started" },
+  { id: "STARTER", name: "Starter", price: "$29", period: "per month", description: "A decoy on each of a few networks.", cta: "Start free trial" },
+  { id: "PRO", name: "Pro", price: "$99", period: "per month", description: "For teams that review sessions together.", cta: "Start free trial", recommended: true },
+  { id: "BUSINESS", name: "Business", price: "$299", period: "per month", description: "Many sites, with a year of history.", cta: "Start free trial" },
 ];
 
 export default function PricingPage() {
@@ -93,8 +74,8 @@ export default function PricingPage() {
     }
     if (!billingEnabled) {
       return (
-        <Button variant={variant} className="w-full" render={<a href="mailto:sales@aetheris.ai?subject=Aetheris%20early%20access" />}>
-          Contact sales
+        <Button variant={variant} className="w-full" render={<a href={CONTACT_URL} rel="noreferrer" target="_blank" />}>
+          Contact us
         </Button>
       );
     }
@@ -123,7 +104,7 @@ export default function PricingPage() {
           Pricing
         </h1>
         <p data-reveal className="mt-6 text-[17px] leading-relaxed text-ink-muted">
-          {billingEnabled ? "Start free. Every paid plan includes a 14-day trial." : "Self-serve billing opens with the first production release. Paid plans are available through sales today."}
+          {billingEnabled ? "Start free. Every paid plan includes a 14-day trial." : "Start free. Online payment is not open yet, so contact us for a paid plan."}
         </p>
       </div>
 
@@ -152,7 +133,7 @@ export default function PricingPage() {
             </div>
             <p className="mt-3 min-h-10 text-sm text-ink-muted">{plan.description}</p>
             <ul className="mt-6 flex flex-col gap-2 border-t pt-6">
-              {plan.features.map((f) => (
+              {features(plan.id).map((f) => (
                 <li key={f} className="flex items-start gap-2 text-sm text-ink-muted">
                   <Check size={16} className="mt-0.5 shrink-0 text-success" aria-hidden="true" />
                   {f}
@@ -170,11 +151,11 @@ export default function PricingPage() {
         <div>
           <h2 className="text-base font-medium text-ink">Enterprise</h2>
           <p className="mt-1 max-w-[55ch] text-sm text-ink-muted">
-            Custom deployment, SSO, on-premise, dedicated support, and SLA guarantees.
+            More sensors, events or history than Business includes. Tell us what you need.
           </p>
         </div>
-        <Button variant="secondary" render={<a href="mailto:sales@aetheris.ai" />}>
-          Contact sales
+        <Button variant="secondary" render={<a href={CONTACT_URL} rel="noreferrer" target="_blank" />}>
+          Contact us
         </Button>
       </div>
     </section>

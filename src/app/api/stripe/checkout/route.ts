@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
   }
   if (!isStripeConfigured()) {
     return NextResponse.json(
-      { code: "BILLING_UNAVAILABLE", error: "Self-serve billing is not available yet. Contact sales@aetheris.ai for access." },
+      { code: "BILLING_UNAVAILABLE", error: "Self-serve billing is not available yet. Contact us for access." },
       { status: 503 },
     );
   }

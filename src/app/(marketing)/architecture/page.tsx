@@ -5,24 +5,24 @@ import { PageReveal } from "@/components/marketing/PageReveal";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
-  title: "Architecture",
-  description: "How Aetheris moves an attacker from production into a sandboxed twin: telemetry, AI core, and the deception plane.",
+  title: "How it works",
+  description: "What an Aetheris sensor runs, what it sends, and how the data is stored.",
 };
 
 const PLANES = [
-  { name: "Production", parts: ["Ingress", "Kubernetes pods", "Cilium eBPF hooks"] },
-  { name: "Telemetry", parts: ["Apache Kafka", "ClickHouse"] },
-  { name: "AI core", parts: ["FastAPI gateway", "LangGraph", "vLLM", "Qdrant"] },
-  { name: "Deception", parts: ["Celery workers", "Ansible", "Proxmox VE"] },
+  { name: "Your host", parts: ["One container", "SSH decoy (Cowrie)", "Web login decoy"] },
+  { name: "Ingest", parts: ["Outbound HTTPS", "One key per sensor", "Batches, with retry"] },
+  { name: "Storage", parts: ["PostgreSQL", "Scoped to your team", "Deleted on schedule"] },
+  { name: "Dashboard", parts: ["Session timeline", "ATT&CK techniques", "Email and Slack alerts"] },
 ];
 
 const CAPABILITIES = [
-  { term: "Kernel-level redirection", detail: "Cilium rewrites socket routing inside the kernel, so the attacker's session moves to the twin without a dropped handshake." },
-  { term: "Vector memory", detail: "Qdrant holds historical threat context. Retrieval runs in the enrichment step, before the model decides." },
-  { term: "Zero-trust mesh", detail: "Every node is authenticated and verified continuously. Isolation is a policy change, not a cable pull." },
-  { term: "Event-driven pipeline", detail: "Kafka carries telemetry from probe to model. ClickHouse keeps the full history queryable." },
-  { term: "Deterministic reasoning", detail: "LangGraph fixes the order of ingest, enrich, correlate, decide, execute. Every decision is logged with its inputs." },
-  { term: "Machine-speed remediation", detail: "The model emits Ansible playbooks and gRPC calls. Containment lands before a human reads the alert." },
+  { term: "The sensor calls us", detail: "It sends events out over HTTPS. Aetheris never connects to your host and has no way to run commands on it." },
+  { term: "Keys you can revoke", detail: "A key only allows one sensor to send events. We store its hash, show it once, and it stops working when you remove the sensor." },
+  { term: "Short outages are covered", detail: "If Aetheris is unreachable, the sensor keeps up to 20,000 events in memory and resends them. Restarting the container loses that queue." },
+  { term: "No tunnel into your network", detail: "SSH port forwarding is off. The container runs without root, without Linux capabilities, and with memory and process limits." },
+  { term: "The same input gives the same answer", detail: "Techniques are matched by fixed rules, and each one shows the command that triggered it." },
+  { term: "Planned, not available yet", detail: "Moving a live attacker from a production host into a decoy, and written summaries of each session." },
 ];
 
 export default function ArchitecturePage() {
@@ -31,14 +31,14 @@ export default function ArchitecturePage() {
       <section className="mx-auto max-w-[1200px] px-6 pt-20 pb-16">
         <div className="max-w-[60ch]">
           <h1 data-reveal-title className="text-display text-[clamp(2.25rem,4.4vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.02em] text-ink">
-            Target architecture
+            How Aetheris works
           </h1>
           <p data-reveal className="mt-6 text-[17px] leading-relaxed text-ink-muted">
-            The design Aetheris is built toward: kernel telemetry feeding a reasoning core that provisions deception at the edge. The current release simulates these planes so the operator workflow can be evaluated before sensors ship.
+            You run a decoy on a host you control. It records what visitors do and sends it to your dashboard. The dashboard also has a simulator, which is always labelled and never mixed with your data.
           </p>
           <div data-reveal className="mt-8">
-            <Button size="lg" render={<Link href="/dashboard" />}>
-              Open dashboard
+            <Button size="lg" render={<Link href="/dashboard/sensors" />}>
+              Set up a sensor
             </Button>
           </div>
         </div>
@@ -69,7 +69,7 @@ export default function ArchitecturePage() {
       <section className="border-t bg-surface/40">
         <div className="mx-auto max-w-[1200px] px-6 py-[clamp(4rem,8vw,7rem)]">
           <h2 className="text-display text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.015em] text-ink">
-            What the platform guarantees
+            Design choices
           </h2>
           <dl data-reveal-group className="mt-10 grid gap-x-12 gap-y-8 md:grid-cols-2">
             {CAPABILITIES.map((c) => (

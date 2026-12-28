@@ -58,7 +58,7 @@ export function CommandPalette({ open, onOpenChange, onForceDefense }: CommandPa
             ))}
           </CommandGroup>
         ))}
-        <CommandGroup heading="Actions">
+        <CommandGroup heading="Simulation actions">
           <CommandItem value="Force defense" onSelect={() => run(onForceDefense)}>
             <ShieldSlash aria-hidden="true" />
             Force defense

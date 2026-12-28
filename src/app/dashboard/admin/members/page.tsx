@@ -171,14 +171,14 @@ export default function MembersPage() {
                   const initial = (m.user.name ?? m.user.email).charAt(0).toUpperCase();
                   return (
                     <TableRow key={m.id}>
-                      <TableCell>
+                      <TableCell className="max-md:whitespace-normal">
                         <div className="flex items-center gap-3">
-                          <span className="flex size-8 items-center justify-center rounded-control bg-surface-2 text-sm font-medium text-ink-muted" aria-hidden="true">
+                          <span className="flex size-8 shrink-0 items-center justify-center rounded-control bg-surface-2 text-sm font-medium text-ink-muted" aria-hidden="true">
                             {initial}
                           </span>
                           <div className="min-w-0">
                             <div className="truncate text-sm text-ink">{m.user.name ?? "Unnamed"}</div>
-                            <div className="truncate font-mono text-xs text-ink-muted">{m.user.email}</div>
+                            <div className="font-mono text-xs break-all text-ink-muted">{m.user.email}</div>
                           </div>
                         </div>
                       </TableCell>

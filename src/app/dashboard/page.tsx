@@ -3,7 +3,7 @@
 import { useSimulationStore } from "@/store/useSimulationStore";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Panel, PanelBody, PanelHeader } from "@/components/shared/Panel";
-import { StatBlock } from "@/components/shared/StatBlock";
+import { StatBlock, statGrid } from "@/components/shared/StatBlock";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { PipelineStatusBar } from "@/components/dashboard/PipelineStatusBar";
 import { ActiveThreatsList } from "@/components/dashboard/ActiveThreatsList";
@@ -27,7 +27,7 @@ export default function DashboardPage() {
 
       <PipelineStatusBar />
 
-      <Panel className="grid grid-cols-2 divide-y md:divide-y-0 lg:grid-cols-4 lg:divide-x">
+      <Panel className={statGrid}>
         <StatBlock label="Threat score" value={globalThreatScore} unit="/100" tone={threatTone(globalThreatScore)}>
           <ThreatScoreChart />
         </StatBlock>
@@ -51,7 +51,7 @@ export default function DashboardPage() {
               <NetworkTopology />
             </PanelBody>
           </Panel>
-          <Panel className="h-56 shrink-0">
+          <Panel className="h-44 shrink-0">
             <PanelHeader title="Telemetry" description={`${events} events in buffer`} />
             <PanelBody padded={false}>
               <TelemetryPacketFeed />
@@ -66,7 +66,7 @@ export default function DashboardPage() {
               <ActiveThreatsList />
             </PanelBody>
           </Panel>
-          <Panel className="min-h-[260px] flex-[3]">
+          <Panel className="min-h-[250px] flex-[3]">
             <PanelHeader title="AI reasoning" />
             <PanelBody padded={false}>
               <AIReasoningStream />

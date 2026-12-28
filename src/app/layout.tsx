@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Bricolage_Grotesque } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { dark } from "@clerk/themes";
 import { TrpcProvider } from "@/providers/TrpcProvider";
+import { APP_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
@@ -14,19 +15,17 @@ const bricolage = Bricolage_Grotesque({
   axes: ["opsz", "wdth"],
 });
 
-const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-
 export const metadata: Metadata = {
-  metadataBase: new URL(appUrl),
+  metadataBase: new URL(APP_URL),
   title: { default: "Aetheris", template: "%s | Aetheris" },
   description:
-    "Autonomous cyber deception. Aetheris redirects attackers into AI-generated sandboxed twins while production stays untouched.",
+    "Decoy servers that tell you when someone is inside your network. Run one container, see every login and command, and get an alert.",
   openGraph: {
     siteName: "Aetheris",
     type: "website",
     title: "Aetheris",
     description:
-      "Autonomous cyber deception. Attackers are rerouted into AI-built twins while production stays untouched.",
+      "Decoy servers that tell you when someone is inside your network.",
   },
 };
 

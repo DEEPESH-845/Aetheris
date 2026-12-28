@@ -15,6 +15,8 @@ import {
   Users,
   CreditCard,
   ClipboardText,
+  Broadcast,
+  Terminal,
 } from "@phosphor-icons/react";
 
 export interface NavItem {
@@ -23,9 +25,18 @@ export interface NavItem {
   icon: Icon;
 }
 
+const SIMULATION = "Simulation";
+
 export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   {
-    label: "Operations",
+    label: "Live decoys",
+    items: [
+      { href: "/dashboard/sensors", label: "Sensors", icon: Broadcast },
+      { href: "/dashboard/sessions", label: "Sessions", icon: Terminal },
+    ],
+  },
+  {
+    label: SIMULATION,
     items: [
       { href: "/dashboard", label: "Command Center", icon: SquaresFour },
       { href: "/dashboard/monitoring", label: "Threat Monitor", icon: Crosshair },
@@ -52,6 +63,11 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
 export function isActiveRoute(pathname: string, href: string) {
   if (href === "/dashboard" || href === "/dashboard/admin") return pathname === href;
   return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/** Pages driven by the in-browser simulation rather than by a customer's sensors. */
+export function isSimulatedRoute(pathname: string) {
+  return NAV_GROUPS.some((g) => g.label === SIMULATION && g.items.some((i) => isActiveRoute(pathname, i.href)));
 }
 
 export function threatTone(score: number): "success" | "accent" | "danger" {

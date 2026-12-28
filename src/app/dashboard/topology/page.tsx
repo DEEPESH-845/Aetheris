@@ -44,7 +44,7 @@ export default function TopologyPage() {
         }
       />
 
-      <Panel className="min-h-[420px] flex-1">
+      <Panel className="h-[420px] lg:h-auto lg:min-h-[420px] lg:flex-1">
         <PanelHeader
           title="Deception map"
           actions={
@@ -60,10 +60,10 @@ export default function TopologyPage() {
                   spellCheck={false}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  className="h-7 w-48 pl-7 text-xs"
+                  className="h-7 w-36 pl-7 sm:w-48 text-xs"
                 />
               </div>
-              <StatusBadge label="Synced" tone="success" live />
+              <StatusBadge label="Synced" tone="success" live className="max-sm:hidden" />
             </>
           }
         />

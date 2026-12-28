@@ -60,7 +60,7 @@ function SessionMarker({ target, status }: { target: string; status: Threat["sta
 
 interface NetworkTopologyProps {
   searchQuery?: string;
-  /** Previews pass false: no hover affordance, and the map shrinks to its container instead of scrolling. */
+  /** Previews pass false: no hover affordance. */
   interactive?: boolean;
 }
 
@@ -88,8 +88,8 @@ export function NetworkTopology({ searchQuery = "", interactive = true }: Networ
   }, [nodes, networkNodes, activeThreats]);
 
   return (
-    <div className="@container h-full w-full overflow-x-auto overflow-y-hidden" role="img" aria-label="Network topology map">
-      <div className={cn("relative h-full", interactive && "min-w-[520px]")}>
+    <div className="@container h-full w-full overflow-hidden" role="img" aria-label="Network topology map">
+      <div className="relative h-full">
       <svg className="absolute inset-0 h-full w-full" aria-hidden="true">
         {edges.map((edge) => {
           const a = nodePositions[edge.from];

@@ -10,6 +10,10 @@ const toneText: Record<Tone, string> = {
   success: "text-success",
 };
 
+/** Four StatBlocks: two by two with even hairlines, one row from lg. */
+export const statGrid =
+  "grid grid-cols-2 *:odd:border-r max-lg:*:nth-[-n+2]:border-b lg:grid-cols-4 lg:*:nth-2:border-r";
+
 interface StatBlockProps {
   label: string;
   value: React.ReactNode;

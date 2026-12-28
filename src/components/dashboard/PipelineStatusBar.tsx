@@ -34,7 +34,7 @@ export function PipelineStatusBar() {
   const engaging = pipelineHealth.deceptionEngineStatus === "ENGAGING";
 
   return (
-    <Panel className="flex-row flex-wrap items-stretch divide-x md:flex-nowrap" aria-label="Pipeline status">
+    <Panel className="grid grid-cols-2 max-md:*:odd:border-r max-md:*:nth-[-n+4]:border-b md:flex md:flex-row md:divide-x" aria-label="Pipeline status">
       <div className="flex items-center gap-2 px-4 py-2.5">
         <StatusBadge label={isRunning ? "Simulation running" : "Simulation paused"} tone={isRunning ? "success" : "neutral"} live={isRunning} />
       </div>
@@ -42,7 +42,7 @@ export function PipelineStatusBar() {
       <Metric label="Zeek heartbeat" value={pipelineHealth.zeekHeartbeat} unit="ms" tone={zeekTone} />
       <Metric label="Suricata" value={pipelineHealth.suricataEventsPerSec} unit="evt/s" />
       <Metric label="eBPF probes" value={pipelineHealth.ebpfProbes} />
-      <div className="flex items-center gap-2 px-4 py-2.5 md:ml-auto">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2.5 md:ml-auto">
         <span className="text-xs text-ink-muted">Deception engine</span>
         <StatusBadge
           label={pipelineHealth.deceptionEngineStatus}

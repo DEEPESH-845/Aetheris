@@ -2,6 +2,9 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+/* Base UI sets data-orientation="horizontal", not a bare data-horizontal attribute. */
+@custom-variant data-horizontal (&[data-orientation="horizontal"]);
+@custom-variant data-vertical (&[data-orientation="vertical"]);
 
 @theme {
   /* Surfaces: cool graphite, chroma 0.006 toward hue 250 */
@@ -153,11 +156,6 @@
   @keyframes dash {
     to {
       stroke-dashoffset: -12;
-    }
-  }
-  @keyframes marquee {
-    to {
-      transform: translateX(-50%);
     }
   }
 }
