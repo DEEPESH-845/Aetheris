@@ -9,7 +9,7 @@ import { BrandMark } from "@/components/shared/BrandMark";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { EASE, gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap-core";
 import { cn } from "@/lib/utils";
-import { NAV_GROUPS, isActiveRoute, threatTone } from "@/lib/nav";
+import { NAV_GROUPS, isActiveRoute, isSimulatedRoute, threatTone } from "@/lib/nav";
 
 interface SidebarNavProps {
   collapsed?: boolean;
@@ -121,11 +121,11 @@ export function SidebarNav({ collapsed = false, onToggle, onNavigate, className 
         ))}
       </nav>
 
-      {!collapsed && (
+      {!collapsed && isSimulatedRoute(pathname) && (
         <div className="shrink-0 border-t p-3">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-ink-muted">Threat score</span>
+              <span className="text-ink-muted">Simulated threat score</span>
               <span
                 className={cn(
                   "font-mono tabular-nums",
