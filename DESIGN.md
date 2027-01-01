@@ -130,35 +130,55 @@ Product micro-interactions, each tied to a state change:
 Dashboard code imports GSAP from `src/lib/gsap-core.ts`, marketing code from `src/lib/gsap.ts`, so the scroll and text plugins stay out of the dashboard bundle.
 
 Marketing (landing page): motion is the product story, driven by GSAP and one three.js scene.
-The scene ("the lure") is a fixed WebGL layer behind the page.
-Every element in it stands for one thing in the product, and each appears only in the stage where that thing acts:
+The scene is one server room behind "How it works", and the scroll moves one camera through it.
+Everything that lights up in it stands for one thing in the product, and appears only in the stage where that thing acts:
 
-- Production lattice (graphite cells, solid faces): the customer's cluster. First thing on screen when the scene fades in; recedes into fog while the twin is live.
-- Perimeter hull and scan plane (hairline box, translucent amber plane): the sensors. The plane sweeps slowly in idle, fast during Detect, and the hull flashes danger on impact.
-- Packet (amber point with trail): the attacker. Circles the hull in reconnaissance, lands on one cell, is bent into the twin, works inside it, fades as it is captured.
-- Redirect path (dashed amber route): the kernel socket rewrite. Drawn ahead of the packet during Redirect, dims once the session is inside.
-- Twin lattice (amber edges, hollow faces): the deception host. A facade, so no solid faces. Assembles cell by cell in Redirect, dissolves in Extract, and is rebuilt as the sandbox lab behind the closing call to action.
-- Extraction points and profile node (amber points, wireframe octahedron): indicators lifting out of the twin into the attacker profile.
-- Labels (mono 11px, hairline rule): name the object they are anchored to: production, twin, attacker profile.
+- Decoy rack (amber status lights): the sensor. It stands in the row with four real servers, whose lights stay grey.
+- Red line in the floor channel: the intruder, from the gateway to the decoy. The decoy's lights blink red for each refused password.
+- False front (timber props behind the decoy): the deception. It stays hidden until the camera goes round the end of the row.
+- Amber box behind it: the one container that is really running.
+- Amber line to the desk: the record. It reaches the monitor, which writes out an example session line by line.
+- Labels (mono 12px): name the object under them.
 
-It is the only decorative 3D on the site; other marketing pages stay flat.
+On desktop the room fills the whole frame.
+The copy sits on a soft pool of shade (`story-shade`), never on a solid band, and its small text is `ink-muted`, not `ink-subtle`.
 
-- Hero: the product alone, no scene. Headline lines rise out of line masks (1.1s, 90ms stagger, `expo.out`), body and actions follow, the live preview settles from a 14 degree tilt to 4 degrees and leans at most 3 degrees toward the pointer. The scene layer is hidden and paused while the hero is in view and fades in over the hero's second half, fully on when the story pins.
-- How it works: pinned for 400vh; scroll scrubs the scene through detect, redirect, deceive, extract and crossfades the step copy at each quarter. Progress hairlines under the steps fill in amber and are buttons that scroll to their stage.
+Geometry and light are baked in Blender by `assets/blender/server-room.py`.
+Code moves only the camera, the lamp levels, the two lines and the monitor, all as pure functions of scroll in `story/path.ts`.
+
+- Hero: a wall of locked doors, full bleed behind the copy, with one that is the decoy.
+  A red line runs along the floor, each reader it passes flashes red, and at the decoy the reader turns amber and the door swings open (4.2s, once).
+  The hero is then pinned for 130vh while scroll takes the camera through that door to the servers behind it.
+  Before that the view leans at most 35cm toward the pointer.
+  Headline lines rise out of line masks (1.1s, 90ms stagger, `expo.out`), body and actions follow.
+  Geometry, daylight and the light at three door angles are baked by `assets/blender/doorway.py`; the browser blends between the angles.
+  Everything it shows at a given moment comes from `door/door-path.ts`.
+- The server room loads one screen before it is reached.
+- How it works: pinned for 400vh; scroll scrubs the camera through lure, connect, deceive and report, resting on each while its copy is read. Progress hairlines under the steps fill in amber and are buttons that scroll to their stage.
 - Site header: one amber underline rests on the current page and follows the pointer or keyboard focus.
-- Capabilities and CTA: one fade-up on enter, `once`. The captured session replays line by line. Cards tilt at most 4 degrees toward the pointer on hover.
+- Capabilities and CTA: the illustration is scrubbed by the scroll: the recorder feeds out its tape, the model is put together and then attacked. Copy fades up once, and the captured session replays line by line.
 - Scroll is inertial (ScrollSmoother, 1.1s) on the marketing site only.
-- Scene rules: colors are the tokens only (`--surface-2` faces, `--border-strong` edges, amber for the twin and packet, danger for the compromised cell). No bloom, glow, scanlines, or glass. Depth from fog and edge contrast. The canvas stops rendering while an opaque section covers it.
-- The scene's idle packet is the only infinite loop (paused under reduced motion).
+- Scene rules: matte graphite, with amber, danger and ink read from the tokens. No bloom, scanlines, neon or glass. A frame is drawn only when the scroll moves; nothing loops.
 
 Marketing (other pages): one hero reveal (headline, body, actions; 600ms, 60ms stagger) and at most three `whileInView` fade-ups, `once: true`.
 These live in `PageReveal`; pages opt in with `data-reveal-*` attributes.
 
+Illustrations move through `Sequence`, which plays a sheet of 30 Blender frames with GSAP:
+
+- Each animation shows the one action its text describes (a drawer opens for storage, locks close for ransomware) and ends on the finished state.
+- Scrubbed by the scroll, forward and back. Pricing plays once on enter instead, because its cards are on screen before any scrolling.
+- How it works: an amber rail fills down the page beside the four parts, along the path an event takes.
+- Pricing: one lit decoy for each sensor in the plan, on a floor with room for fifty.
+- The still of the finished state is shown for reduced motion, and if the frames do not load.
+
 `prefers-reduced-motion: reduce` collapses every animation to instant or crossfade.
-On the landing page it also disables the smoother and the pin, renders the steps as a static list, and leaves the scene on one still frame.
+On the landing page it also disables the smoother and both pins, shows the hero as a rendered still with the door open, and shows the steps as a static list with one rendered frame each.
+The same list appears if WebGL is unavailable.
 
 ## Imagery
 
 The product is the imagery.
-Marketing hero embeds the real `NetworkTopology` and live threat feed driven by the same simulation engine as the dashboard.
-No stock photography, no generated illustrations, no div-built mockups.
+The sandbox page embeds the real `NetworkTopology` and live threat feed, driven by the same simulation engine as the dashboard.
+Marketing illustrations are Blender models we build ourselves, in `assets/blender`: matte graphite, amber where a decoy acts, red for the intruder, soft light from the upper left.
+Each shows the thing its text describes (a recorder for recorded commands, a cabinet for storage), so a section without such an object gets none.
+No stock photography, no AI-generated images, no div-built mockups.
