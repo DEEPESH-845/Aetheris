@@ -6,16 +6,18 @@ product
 
 ## Users
 
-Security engineers and SOC analysts who run Aetheris during live incidents and during simulated attack drills.
-They sit in front of it for hours, often in dim rooms, scanning for state changes: a new threat, a twin spinning up, a countermeasure completing.
+Security engineers and SOC analysts who place decoys on their network and answer the alerts.
+Most days they do not open Aetheris. When an alert arrives they need to see within seconds who got in, what they did, and what to check next.
 Secondary users are security leads and buyers evaluating the platform from the marketing site and pricing page.
 
 ## Product Purpose
 
-Aetheris is an autonomous cyber deception platform.
-It detects intrusions, redirects the attacker into an AI-generated sandboxed digital twin, and extracts their tooling and TTPs while production stays untouched.
-The dashboard is the command surface for that loop: monitor threats, watch the AI reason, inspect twins, review defensive operations, and manage the organization and billing.
-Success looks like an operator trusting the interface enough to let it act on its own.
+Aetheris runs decoy servers that tell a team when someone is inside its network.
+A decoy looks like a server worth breaking into. Nobody has a reason to touch it, so a login on it is worth an alert.
+It records what the intruder typed and downloaded, matches that to known attacker techniques, and alerts the team by email or Slack.
+It records and alerts. It does not block attacks, and it does not move attackers out of production systems.
+The dashboard shows sensors, recorded sessions, the organization and billing. The pages under "Simulation" show invented activity to explain the idea, and say so.
+Success looks like a team that installs a decoy in minutes, hears nothing for months, and believes the alert when it comes.
 
 ## Brand Personality
 
@@ -39,6 +41,7 @@ The one expressive note is amber: the color of a lure, used only where the syste
 - Density with hierarchy: many numbers on screen are fine, as long as the eye knows where to land first.
 - One accent, locked: amber means "the system is acting or you should act". Red, green, and yellow are semantic threat states only.
 - Show the product: the marketing site previews the real dashboard components, never a mockup of them.
+- Let people try it: a first-time visitor learns what a decoy is by breaking into one, not by reading about it.
 
 ## Accessibility & Inclusion
 

@@ -2,12 +2,12 @@
  * Mutable scene state written by GSAP (scroll, pointer) and read by
  * three.js every frame. Kept outside React so scrubbing never re-renders.
  *
- * `intro`: 0 at the top of the hero, 1 when the story section reaches the top.
+ * `intro`: 1 once the camera faces the story. The hero has its own scene, so it starts there.
  * `story`: 0..1 across the pinned "how it works" section (four equal stages).
  * `cta`:   0..1 as the closing call to action scrolls into view.
  */
 export const sceneState = {
-  intro: 0,
+  intro: 1,
   story: 0,
   cta: 0,
   pointerX: 0,
