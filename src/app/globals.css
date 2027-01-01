@@ -179,3 +179,23 @@
   box-shadow: var(--shadow-float) !important;
   border-radius: var(--radius-panel) !important;
 }
+
+/* Shade behind the landing story's copy: a soft pool under the words, so the room stays visible around them. */
+@utility story-shade {
+  background-image:
+    radial-gradient(
+      ellipse 42% 58% at 25% 51%,
+      --alpha(var(--color-bg) / 78%) 0%,
+      --alpha(var(--color-bg) / 72%) 40%,
+      --alpha(var(--color-bg) / 47%) 65%,
+      --alpha(var(--color-bg) / 17%) 85%,
+      --alpha(var(--color-bg) / 0%) 100%
+    ),
+    linear-gradient(
+      to right,
+      --alpha(var(--color-bg) / 40%) 0%,
+      --alpha(var(--color-bg) / 32%) 30%,
+      --alpha(var(--color-bg) / 12%) 50%,
+      --alpha(var(--color-bg) / 0%) 64%
+    );
+}
