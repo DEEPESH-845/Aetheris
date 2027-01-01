@@ -64,9 +64,12 @@ The app runs on Vercel, and production builds apply pending database migrations 
 | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | The app, and migrations over a direct connection |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Sign-in |
 | `NEXT_PUBLIC_APP_URL` | Links in emails and the sitemap |
-| `CRON_SECRET` | The daily job that deletes old data |
+| `CRON_SECRET` | The daily job that deletes old data, and the sensor check below |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Invitations and alerts by email |
 | `NEXT_PUBLIC_BILLING_ENABLED` and the Stripe keys | Online payment, see [STRIPE_SETUP.md](STRIPE_SETUP.md) |
+
+Offline alerts need `/api/cron/sensors` to be called every few minutes.
+`.github/workflows/sensor-check.yml` does that once the repository has an `APP_URL` variable and a `CRON_SECRET` secret equal to the one on Vercel.
 
 ## License
 

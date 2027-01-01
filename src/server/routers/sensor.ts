@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { PLAN_LIMITS } from "@/lib/plan-limits";
+import { deliver } from "../alerts";
 import { hashSensorKey, newSensorKey } from "../ingest";
 import { adminProcedure, protectedProcedure, router } from "../trpc";
 
@@ -66,4 +67,13 @@ export const sensorRouter = router({
       await ctx.prisma.auditLog.create({ data: { orgId: ctx.orgId, userId: ctx.userId, action: "sensor.alerts_updated", resource: ctx.orgId, ip: ctx.ip, details: { slack: Boolean(input.slackUrl) } } });
       return input;
     }),
+
+  testAlerts: adminProcedure.mutation(async ({ ctx }) => {
+    const action = "sensor.alerts_tested";
+    const recent = await ctx.prisma.auditLog.count({ where: { orgId: ctx.orgId, action, createdAt: { gt: new Date(Date.now() - 60_000) } } });
+    if (recent > 0) throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Wait a minute before you send another test." });
+    // Set here rather than by the column default, so the check above reads the same clock.
+    await ctx.prisma.auditLog.create({ data: { orgId: ctx.orgId, userId: ctx.userId, action, resource: ctx.orgId, ip: ctx.ip, createdAt: new Date() } });
+    return deliver(ctx.orgId, { subject: "Aetheris test alert", line: "This is a test alert from Aetheris. Nothing happened on your decoys.", path: "/dashboard/sensors", action: "Open sensors" });
+  }),
 });
