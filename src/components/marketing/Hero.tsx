@@ -1,114 +1,124 @@
 "use client";
 
-import { useRef } from "react";
+import { useCallback, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react";
 import { useReducedMotion } from "@/lib/use-media-query";
 import { Button } from "@/components/ui/button";
-import { EASE, gsap, SplitText, useGSAP } from "@/lib/gsap";
-import { sceneState } from "./scene/scene-state";
-import { LivePreview } from "./LivePreview";
+import { EASE, gsap, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
+import tall from "./assets/door-tall.webp";
+import wide from "./assets/door-wide.webp";
+import { doorState } from "./door/door-state";
+import { Stage } from "./Stage";
 
+const DoorCanvas = dynamic(() => import("./door/DoorCanvas"), { ssr: false });
+const redraw = () => doorState.invalidate();
+
+/** One door in a wall of locked ones opens for the intruder, and the scroll follows them in. */
 export function Hero() {
   const section = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
+  const [failed, setFailed] = useState(false);
+  const [ready, setReady] = useState(false);
+  const showStill = useCallback(() => setFailed(true), []);
+  const open = useCallback(() => setReady(true), []);
+  const live = reduce === false && !failed;
 
+  // Headline lines rise out of their masks, then body and actions.
   useGSAP(
     () => {
-      if (reduce) {
-        sceneState.intro = 1;
-        return;
-      }
-      const root = section.current!;
-      const preview = root.querySelector<HTMLElement>("[data-hero-preview]")!;
-
-      // Reveal: headline lines rise out of their masks, then body, actions, preview.
-      const tl = gsap.timeline({ defaults: { ease: EASE } });
-      const split = SplitText.create("[data-hero-title]", {
+      if (reduce !== false) return;
+      SplitText.create("[data-hero-title]", {
         type: "lines",
         mask: "lines",
         linesClass: "hero-line",
         autoSplit: true,
-        onSplit: (self) =>
-          gsap.from(self.lines, { yPercent: 110, duration: 1.1, stagger: 0.09, ease: EASE }),
+        onSplit: (self) => gsap.from(self.lines, { yPercent: 110, duration: 1.1, stagger: 0.09, ease: EASE }),
       });
-      tl.from("[data-hero-copy] > *", { y: 18, autoAlpha: 0, duration: 0.9, stagger: 0.08 }, 0.35)
-        .fromTo(
-          preview,
-          { autoAlpha: 0, rotationY: -14, rotationX: 6, y: 40, transformPerspective: 1400 },
-          { autoAlpha: 1, rotationY: -4, rotationX: 2, y: 0, duration: 1.4 },
-          0.25,
-        );
-
-      // Pointer: the preview leans a couple of degrees toward the cursor.
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 1024px) and (hover: hover)", () => {
-        const rx = gsap.quickTo(preview, "rotationX", { duration: 0.8, ease: "power3" });
-        const ry = gsap.quickTo(preview, "rotationY", { duration: 0.8, ease: "power3" });
-        const onMove = (e: PointerEvent) => {
-          const nx = (e.clientX / window.innerWidth) * 2 - 1;
-          const ny = (e.clientY / window.innerHeight) * 2 - 1;
-          ry(-4 + nx * 3);
-          rx(2 - ny * 2.5);
-        };
-        window.addEventListener("pointermove", onMove, { passive: true });
-        return () => window.removeEventListener("pointermove", onMove);
-      });
-
-      // Scroll: hand the camera to the story section, let the copy drift back.
-      gsap.to(sceneState, {
-        intro: 1,
-        ease: "none",
-        scrollTrigger: { trigger: root, start: "top 64px", end: "bottom top", scrub: true },
-      });
-      gsap.to("[data-hero-copy], [data-hero-preview-outer]", {
-        y: -60,
-        autoAlpha: 0,
-        ease: "none",
-        stagger: 0.05,
-        scrollTrigger: { trigger: root, start: "top 64px", end: "bottom 25%", scrub: true },
-      });
-
-      return () => {
-        split.revert();
-        mm.revert();
-      };
+      gsap.from("[data-hero-copy] > *", { y: 18, autoAlpha: 0, duration: 0.9, stagger: 0.08, ease: EASE, delay: 0.35 });
     },
     { scope: section, dependencies: [reduce], revertOnUpdate: true },
   );
 
-  return (
-    <section
-      ref={section}
-      data-hero
-      className="relative mx-auto grid max-w-[1200px] items-center gap-12 px-6 pt-16 pb-20 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-12 lg:gap-10 lg:pt-8"
-    >
-      <div data-hero-copy className="flex flex-col items-start gap-6 lg:col-span-6">
-        <h1
-          data-hero-title
-          className="text-display text-[clamp(2.5rem,5.2vw,4.25rem)] leading-[1.02] font-semibold tracking-[-0.02em] text-ink"
-        >
-          Attackers break in.
-          <br />
-          They land in a decoy.
-        </h1>
-        <p className="max-w-[52ch] text-[17px] leading-relaxed text-ink-muted">
-          Run one container on a spare host. It looks like a server worth breaking into, records everyone who tries, and alerts you.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <Button size="lg" render={<Link href="/dashboard/sensors" />}>
-            Set up a sensor
-            <ArrowRight aria-hidden="true" />
-          </Button>
-          <Button size="lg" variant="ghost" render={<Link href="/architecture" />}>
-            See how it works
-          </Button>
-        </div>
-      </div>
+  // The scroll flies the camera through the door.
+  useGSAP(
+    () => {
+      if (!live) return;
+      gsap
+        .timeline({
+          scrollTrigger: { trigger: section.current, start: "top top", end: "+=130%", pin: true, scrub: 0.6, anticipatePin: 1 },
+        })
+        .fromTo(doorState, { scroll: 0 }, { scroll: 1, duration: 1, ease: "none", onUpdate: redraw }, 0)
+        .to("[data-hero-layer]", { y: -60, autoAlpha: 0, duration: 0.24, ease: "power1.in" }, 0.02);
+      // Without the pin, everything below sits higher.
+      return () => ScrollTrigger.refresh();
+    },
+    { scope: section, dependencies: [live], revertOnUpdate: true },
+  );
 
-      <div data-hero-preview-outer className="lg:col-span-6 [perspective:1400px]">
-        <div data-hero-preview className="will-change-transform [transform-style:preserve-3d]">
-          <LivePreview />
+  useGSAP(
+    () => {
+      if (!live || !ready) return;
+      gsap.fromTo(doorState, { intro: 0 }, { intro: 1, duration: 4.2, delay: 0.4, ease: "none", onUpdate: redraw });
+
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 1024px) and (hover: hover)", () => {
+        const x = gsap.quickTo(doorState, "leanX", { duration: 1, ease: "power3", onUpdate: redraw });
+        const y = gsap.quickTo(doorState, "leanY", { duration: 1, ease: "power3", onUpdate: redraw });
+        const onMove = (e: PointerEvent) => {
+          x((e.clientX / window.innerWidth - 0.5) * 0.7);
+          y((0.5 - e.clientY / window.innerHeight) * 0.3);
+        };
+        window.addEventListener("pointermove", onMove, { passive: true });
+        return () => window.removeEventListener("pointermove", onMove);
+      });
+    },
+    { dependencies: [live, ready], revertOnUpdate: true },
+  );
+
+  return (
+    <section ref={section} data-hero className="relative isolate -mt-16 min-h-dvh overflow-hidden bg-bg">
+      {live && <Stage scene={DoorCanvas} onError={showStill} onReady={open} />}
+      {(reduce || failed) && (
+        <picture>
+          <source media="(min-width: 1024px), (min-aspect-ratio: 6/5)" srcSet={wide.src} />
+          <img src={tall.src} alt="" className="absolute inset-0 -z-10 size-full object-cover" />
+        </picture>
+      )}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-bg to-bg/0" />
+
+      <div
+        data-hero-layer
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-bg/80 via-bg/50 via-45% to-bg/0 to-60% lg:story-shade landscape:story-shade"
+      />
+
+      <div
+        data-hero-layer
+        className="mx-auto flex min-h-dvh max-w-[1200px] flex-col justify-start px-6 pt-28 pb-20 sm:pt-32 lg:justify-center lg:pt-16"
+      >
+        <div data-hero-copy className="flex flex-col items-start gap-6 lg:max-w-[44rem]">
+          <h1
+            data-hero-title
+            className="text-display text-[clamp(2.5rem,5.2vw,4.25rem)] leading-[1.02] font-semibold tracking-[-0.02em] text-ink"
+          >
+            Attackers break in.
+            <br />
+            They land in a decoy.
+          </h1>
+          <p className="max-w-[46ch] text-[17px] leading-relaxed text-ink-muted">
+            Run one container on a spare host. It looks like a server worth breaking into, records everyone who tries, and alerts you.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Button size="lg" render={<Link href="/dashboard/sensors" />}>
+              Set up a sensor
+              <ArrowRight aria-hidden="true" />
+            </Button>
+            <Button size="lg" variant="ghost" render={<Link href="/architecture" />}>
+              See how it works
+            </Button>
+          </div>
         </div>
       </div>
     </section>
