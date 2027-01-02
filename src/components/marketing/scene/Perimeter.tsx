@@ -27,8 +27,8 @@ const edgeColor = new THREE.Color(COLORS.edge);
 const dangerColor = new THREE.Color(COLORS.danger);
 
 /**
- * The sensors: a hairline hull around production (Zeek, Suricata, eBPF at the
- * edge) and a translucent plane that sweeps the cluster like a probe.
+ * The network edge: a hairline hull around production and a translucent plane
+ * that sweeps the cluster like a scan.
  */
 export function Perimeter({ config, density, update }: PerimeterProps) {
   const hull = useRef<THREE.LineSegments>(null!);

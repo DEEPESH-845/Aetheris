@@ -90,6 +90,7 @@ No uppercase tracked labels except table column headers (12px, weight 500, `--in
 4px base grid.
 
 - Dashboard shell: sidebar 240px (collapsible to 56px icon rail), top bar 52px, content padding 24px, panel gap 16px.
+  The "Simulation" group comes last and is folded until the user opens it or is on one of its pages.
 - Panel padding: 16px; dense tables and feeds: 12px rows.
 - Marketing: container `max-w-[1200px]`, section padding `clamp(4rem, 8vw, 7rem)`, side gutter 24px.
 - Body prose max 65ch.
@@ -127,29 +128,42 @@ Product micro-interactions, each tied to a state change:
 - Reasoning rail: the connector fills green as each phase completes.
 - Buttons compress to 97% while pressed. A trailing icon on a large button moves 2px on hover.
 
+The dashboard home is a 3D model of the customer's network: three places (internet edge, office, cloud) with their decoys on them, baked by `scripts/network-scene.py`.
+Solid means reporting, a dashed outline means offline or not started, amber lights mean someone connected, red lights mean someone logged in.
+Every state is also a text badge in the list beside it, and every action in the model also exists in HTML, so the model is hidden from assistive tech and left out without WebGL.
+The heading is one sentence with the most urgent state.
+The camera moves in (600ms) only when the user picks a decoy, and a frame is drawn only when something changes.
+
+Session replay shows recorded events one by one, with gaps held between 0.2 and 1.5 seconds.
+
 Dashboard code imports GSAP from `src/lib/gsap-core.ts`, marketing code from `src/lib/gsap.ts`, so the scroll and text plugins stay out of the dashboard bundle.
 
-Marketing (landing page): motion is the product story, driven by GSAP and one three.js scene.
-The scene ("the lure") is a fixed WebGL layer behind the page.
-Every element in it stands for one thing in the product, and each appears only in the stage where that thing acts:
+Marketing (landing page): motion is the product story, driven by GSAP and two three.js scenes: the office in the hero and "the lure" behind the story.
+The lure is a fixed WebGL layer behind the page.
+Every element in the lure stands for one thing in the product, and each appears only in the stage where that thing acts:
 
 - Production lattice (graphite cells, solid faces): the customer's cluster. First thing on screen when the scene fades in; recedes into fog while the twin is live.
 - Perimeter hull and scan plane (hairline box, translucent amber plane): the sensors. The plane sweeps slowly in idle, fast during Detect, and the hull flashes danger on impact.
 - Packet (amber point with trail): the attacker. Circles the hull in reconnaissance, lands on one cell, is bent into the twin, works inside it, fades as it is captured.
-- Redirect path (dashed amber route): the kernel socket rewrite. Drawn ahead of the packet during Redirect, dims once the session is inside.
+- Redirect path (dashed amber route): the way from production to the decoy. Drawn ahead of the packet during Redirect, dims once the session is inside.
 - Twin lattice (amber edges, hollow faces): the deception host. A facade, so no solid faces. Assembles cell by cell in Redirect, dissolves in Extract, and is rebuilt as the sandbox lab behind the closing call to action.
 - Extraction points and profile node (amber points, wireframe octahedron): indicators lifting out of the twin into the attacker profile.
 - Labels (mono 11px, hairline rule): name the object they are anchored to: production, twin, attacker profile.
 
-It is the only decorative 3D on the site; other marketing pages stay flat.
+The office and the lure are the only 3D on the marketing site; other marketing pages stay flat.
 
-- Hero: the product alone, no scene. Headline lines rise out of line masks (1.1s, 90ms stagger, `expo.out`), body and actions follow, the live preview settles from a 14 degree tilt to 4 degrees and leans at most 3 degrees toward the pointer. The scene layer is hidden and paused while the hero is in view and fades in over the hero's second half, fully on when the story pins.
+- Hero: the visitor breaks into a decoy, in three steps that replace each other: pick the decoy in the office, type commands in a practice shell, see the recorded session and its alert.
+  The office is a matte graphite model with one light source that means something: the decoy, in amber. Its light flashes once per recorded command, and the amber line on the floor is the intruder's way in.
+  Geometry and light are baked in Blender by `scripts/office-scene.py`. Code moves only the camera (1.5s, `power3.inOut`), the decoy's light and the line, and a frame is drawn only when one of them changes.
+  The headline lines rise out of line masks on the first step; later steps fade in over 300ms.
+  The office is hidden from assistive tech, so every action in it also has a button. Without WebGL it is a still image. Under reduced motion the camera cuts.
+- Practice shell: a working input with scripted answers, always badged "Practice", which is why it is not a "fake terminal". The report after it runs the same technique rules and uses the same components as the session page in the dashboard.
 - How it works: pinned for 400vh; scroll scrubs the scene through detect, redirect, deceive, extract and crossfades the step copy at each quarter. Progress hairlines under the steps fill in amber and are buttons that scroll to their stage.
 - Site header: one amber underline rests on the current page and follows the pointer or keyboard focus.
 - Capabilities and CTA: one fade-up on enter, `once`. The captured session replays line by line. Cards tilt at most 4 degrees toward the pointer on hover.
 - Scroll is inertial (ScrollSmoother, 1.1s) on the marketing site only.
-- Scene rules: colors are the tokens only (`--surface-2` faces, `--border-strong` edges, amber for the twin and packet, danger for the compromised cell). No bloom, glow, scanlines, or glass. Depth from fog and edge contrast. The canvas stops rendering while an opaque section covers it.
-- The scene's idle packet is the only infinite loop (paused under reduced motion).
+- Lure rules: colors are the tokens only (`--surface-2` faces, `--border-strong` edges, amber for the twin and packet, danger for the compromised cell). No bloom, glow, scanlines, or glass. Depth from fog and edge contrast. The canvas stops rendering while an opaque section covers it.
+- The lure's idle packet is the only infinite loop (paused under reduced motion).
 
 Marketing (other pages): one hero reveal (headline, body, actions; 600ms, 60ms stagger) and at most three `whileInView` fade-ups, `once: true`.
 These live in `PageReveal`; pages opt in with `data-reveal-*` attributes.

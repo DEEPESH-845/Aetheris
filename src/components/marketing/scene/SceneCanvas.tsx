@@ -235,7 +235,7 @@ function Scene({ density, parallax }: SceneProps) {
         id: "production",
         position: geo.productionLabel,
         title: "production",
-        detail: "web-cluster-1 · 6 hosts · eBPF probes",
+        detail: "your servers",
         opacity: () => {
           const { story, intro, cta } = sceneState;
           const { index, t } = stageOf(story);
@@ -249,8 +249,8 @@ function Scene({ density, parallax }: SceneProps) {
       {
         id: "twin",
         position: geo.twinLabel,
-        title: "twin",
-        detail: "honey-web-01 · Proxmox · seeded",
+        title: "decoy",
+        detail: "web-01 · ssh 22 · http 80",
         opacity: () => {
           const { story, cta } = sceneState;
           const { index, t } = stageOf(story);
@@ -267,7 +267,7 @@ function Scene({ density, parallax }: SceneProps) {
         position: geo.profile.clone().add(new THREE.Vector3(-0.9, 0.1, 0)),
         side: "left",
         title: "attacker profile",
-        detail: "3 IOCs · T1552.001 · 185.220.101.3",
+        detail: "example: 3 indicators · T1552.001",
         opacity: () => {
           const { story } = sceneState;
           const { index, t } = stageOf(story);

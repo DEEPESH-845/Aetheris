@@ -4,14 +4,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { Broadcast, Plus, Trash } from "@phosphor-icons/react";
 import { api } from "@/utils/trpc";
-import { SENSOR_IMAGE } from "@/lib/site";
+import { type DecoyStatus, decoyState, type Place, PLACES } from "@/lib/decoy-state";
 import { formatNumber, formatRelative } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
-import { CopyButton } from "@/components/shared/CopyButton";
+import { AddSensorForm, type CreatedSensor, DeploySensor } from "@/components/sensors/AddSensor";
+import { DecoyStateBadge } from "@/components/sensors/DecoyStateBadge";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Panel, PanelBody, PanelHeader } from "@/components/shared/Panel";
-import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -19,27 +19,13 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
-// Sensors report at least once a minute.
-const OFFLINE_AFTER_MS = 3 * 60_000;
-
-const deployCommand = (key: string) =>
-  `docker run -d --name aetheris-sensor --restart unless-stopped \\
-  -p 22:2222 -p 80:8080 \\
-  --cap-drop ALL --security-opt no-new-privileges \\
-  --memory 512m --pids-limit 200 --log-opt max-size=10m \\
-  --tmpfs /cowrie/cowrie-git/var/lib/cowrie/downloads:size=64m,uid=999,gid=999,mode=700 \\
-  -e AETHERIS_URL=${window.location.origin} \\
-  -e AETHERIS_KEY=${key} \\
-  ${SENSOR_IMAGE}`;
-
-function SensorStatus({ lastSeenAt, now }: { lastSeenAt: Date | string | null; now: number }) {
-  if (!lastSeenAt) return <StatusBadge label="Waiting for first report" />;
-  const seen = new Date(lastSeenAt).getTime();
+function SensorStatus({ sensor, now }: { sensor: DecoyStatus; now: number }) {
   if (!now) return null;
+  const seen = sensor.lastSeenAt && new Date(sensor.lastSeenAt).getTime();
   return (
     <span className="flex flex-col items-start gap-1 md:flex-row md:items-center md:gap-2">
-      {now - seen < OFFLINE_AFTER_MS ? <StatusBadge label="Online" tone="success" /> : <StatusBadge label="Offline" tone="danger" />}
-      <span className="text-xs text-ink-muted">{formatRelative(Math.min(seen, now), now)}</span>
+      <DecoyStateBadge state={decoyState(sensor, now)} />
+      {seen && <span className="text-xs text-ink-muted">{formatRelative(Math.min(seen, now), now)}</span>}
     </span>
   );
 }
@@ -116,22 +102,16 @@ function AlertsPanel() {
 export default function SensorsPage() {
   const now = useNow(10_000);
   const [showCreate, setShowCreate] = useState(false);
-  const [name, setName] = useState("");
+  const [place, setPlace] = useState<Place>("office");
+  const [created, setCreated] = useState<CreatedSensor | null>(null);
   const [pendingRemoval, setPendingRemoval] = useState<{ id: string; name: string } | null>(null);
 
   const list = api.sensor.list.useQuery(undefined, { refetchInterval: 15_000 });
-  const create = api.sensor.create.useMutation({
-    onSuccess: () => {
-      list.refetch();
-      setShowCreate(false);
-      setName("");
-    },
-  });
   const remove = api.sensor.remove.useMutation({
     onSuccess: (_, { id }) => {
       list.refetch();
       setPendingRemoval(null);
-      if (create.data?.id === id) create.reset();
+      if (created?.id === id) setCreated(null);
     },
   });
   const sensors = list.data?.sensors ?? [];
@@ -150,57 +130,19 @@ export default function SensorsPage() {
       <PageHeader title="Sensors" description="Decoy servers you run. Anyone who connects to one is worth a look." actions={canManage && sensors.length > 0 && addButton} />
 
       {showCreate && (
-        <Panel>
-          <PanelHeader title="Add a sensor" />
-          <form
-            className="flex flex-col gap-4 p-4 md:flex-row md:items-end"
-            onSubmit={(e) => {
-              e.preventDefault();
-              create.mutate({ name });
-            }}
-          >
-            <div className="flex flex-1 flex-col gap-1.5">
-              <Label htmlFor="sensor-name">Name</Label>
-              <Input id="sensor-name" required maxLength={60} autoFocus autoComplete="off" placeholder="edge-eu-1" value={name} onChange={(e) => setName(e.target.value)} aria-invalid={create.isError || undefined} />
-              {create.isError && (
-                <p className="text-xs text-danger" role="alert">
-                  {create.error.message}
-                </p>
-              )}
-            </div>
-            <div className="flex gap-2">
-              <Button type="submit" disabled={create.isPending}>
-                {create.isPending ? "Creating…" : "Create sensor"}
-              </Button>
-              <Button type="button" variant="ghost" onClick={() => setShowCreate(false)}>
-                Cancel
-              </Button>
-            </div>
-          </form>
-        </Panel>
+        <AddSensorForm
+          place={place}
+          onPlace={setPlace}
+          onCancel={() => setShowCreate(false)}
+          onCreated={(sensor) => {
+            setCreated(sensor);
+            setShowCreate(false);
+            list.refetch();
+          }}
+        />
       )}
 
-      {create.data && (
-        <Panel className="border-accent">
-          <PanelHeader title={`Start ${create.data.name}`} actions={<CopyButton text={deployCommand(create.data.key)} label="Copy command" />} />
-          <PanelBody className="flex flex-col gap-3">
-            <p className="max-w-[70ch] text-sm text-ink-muted">
-              Run this on a spare host with Docker. The key is shown only once, so copy the command before you leave this page.
-            </p>
-            <pre tabIndex={0} aria-label="Deploy command" className="overflow-x-auto rounded-control border bg-bg p-3 font-mono text-xs leading-relaxed text-ink">
-              {deployCommand(create.data.key)}
-            </pre>
-            <p className="max-w-[70ch] text-sm text-ink-muted">
-              Port 22 must be free: move the host&apos;s own SSH server to another port first, and check you can still log in there. Use a host that holds nothing you care about.
-            </p>
-            <div>
-              <Button variant="ghost" size="sm" onClick={() => create.reset()}>
-                I have copied it
-              </Button>
-            </div>
-          </PanelBody>
-        </Panel>
-      )}
+      {created && <DeploySensor sensor={created} onDone={() => setCreated(null)} />}
 
       <Panel>
         <PanelBody padded={false}>
@@ -238,9 +180,9 @@ export default function SensorsPage() {
                     <TableRow key={s.id}>
                       <TableCell>
                         <div className="text-sm break-words whitespace-normal text-ink">{s.name}</div>
-                        <div className="font-mono text-xs text-ink-muted">{s.keyPrefix}…</div>
+                        <div className="text-xs text-ink-muted">{PLACES[s.place].label}, <span className="font-mono">{s.keyPrefix}…</span></div>
                       </TableCell>
-                      <TableCell><SensorStatus lastSeenAt={s.lastSeenAt} now={now} /></TableCell>
+                      <TableCell><SensorStatus sensor={s} now={now} /></TableCell>
                       <TableCell className="font-mono tabular-nums max-md:hidden">{formatNumber(s.sessionCount)}</TableCell>
                       <TableCell>
                         <span className="font-mono tabular-nums">

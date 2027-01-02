@@ -16,8 +16,8 @@ interface RedirectPathProps {
 }
 
 /**
- * The kernel rewrite: a dashed amber route from the compromised cell into the
- * twin, drawn ahead of the packet as Cilium moves the socket.
+ * The route to the decoy: a dashed amber line from production into the twin,
+ * drawn ahead of the packet.
  */
 export function RedirectPath({ curve, update }: RedirectPathProps) {
   const line = useRef<Line2>(null!);

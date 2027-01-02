@@ -1,5 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import { PLACE_KEYS, type Place } from "@/lib/decoy-state";
 import { PLAN_LIMITS } from "@/lib/plan-limits";
 import { deliver } from "../alerts";
 import { hashSensorKey, newSensorKey } from "../ingest";
@@ -13,7 +14,17 @@ export const sensorRouter = router({
         plan: true,
         sensors: {
           orderBy: { createdAt: "asc" },
-          select: { id: true, name: true, keyPrefix: true, lastSeenAt: true, usageDay: true, usageCount: true, _count: { select: { sessions: true } } },
+          select: {
+            id: true, name: true, place: true, keyPrefix: true, lastSeenAt: true, usageDay: true, usageCount: true,
+            _count: { select: { sessions: true } },
+            // The one worth showing: a login beats a connection, then the newest.
+            sessions: {
+              where: { endedAt: null },
+              orderBy: [{ loggedIn: "desc" }, { startedAt: "desc" }],
+              take: 1,
+              select: { id: true, sourceIp: true, loggedIn: true, lastEventAt: true },
+            },
+          },
         },
       },
     });
@@ -21,13 +32,13 @@ export const sensorRouter = router({
     return {
       canManage: ctx.role === "OWNER" || ctx.role === "ADMIN",
       eventsPerDay: PLAN_LIMITS[org.plan].eventsPerSensorPerDay,
-      sensors: org.sensors.map(({ usageDay, usageCount, _count, ...s }) => ({ ...s, usedToday: usageDay === today ? usageCount : 0, sessionCount: _count.sessions })),
+      sensors: org.sensors.map(({ usageDay, usageCount, _count, sessions, place, ...s }) => ({ ...s, place: place as Place, openSession: sessions[0] ?? null, usedToday: usageDay === today ? usageCount : 0, sessionCount: _count.sessions })),
     };
   }),
 
   /** Returns the raw key once; only its hash is stored. */
   create: adminProcedure
-    .input(z.object({ name: z.string().trim().min(1).max(60) }))
+    .input(z.object({ name: z.string().trim().min(1).max(60), place: z.enum(PLACE_KEYS).default("office") }))
     .mutation(async ({ ctx, input }) => {
       const key = newSensorKey();
       return ctx.prisma.$transaction(async (tx) => {
@@ -39,10 +50,10 @@ export const sensorRouter = router({
           throw new TRPCError({ code: "FORBIDDEN", message: `Your plan includes ${limit} ${limit === 1 ? "sensor" : "sensors"}. Remove one or upgrade.` });
         }
         const sensor = await tx.sensor.create({
-          data: { orgId: ctx.orgId, name: input.name, keyHash: hashSensorKey(key), keyPrefix: key.slice(0, 10) },
+          data: { orgId: ctx.orgId, name: input.name, place: input.place, keyHash: hashSensorKey(key), keyPrefix: key.slice(0, 10) },
           select: { id: true, name: true },
         });
-        await tx.auditLog.create({ data: { orgId: ctx.orgId, userId: ctx.userId, action: "sensor.created", resource: sensor.id, ip: ctx.ip, details: { name: input.name } } });
+        await tx.auditLog.create({ data: { orgId: ctx.orgId, userId: ctx.userId, action: "sensor.created", resource: sensor.id, ip: ctx.ip, details: { name: input.name, place: input.place } } });
         return { ...sensor, key };
       });
     }),
