@@ -1,7 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CaretRight } from "@phosphor-icons/react/dist/ssr";
+import dashboard from "@/components/marketing/assets/dashboard.webp";
+import dashboardFrames from "@/components/marketing/assets/dashboard-frames.webp";
+import host from "@/components/marketing/assets/host.webp";
+import hostFrames from "@/components/marketing/assets/host-frames.webp";
+import ingest from "@/components/marketing/assets/ingest.webp";
+import ingestFrames from "@/components/marketing/assets/ingest-frames.webp";
+import storage from "@/components/marketing/assets/storage.webp";
+import storageFrames from "@/components/marketing/assets/storage-frames.webp";
 import { PageReveal } from "@/components/marketing/PageReveal";
+import { Sequence } from "@/components/marketing/Sequence";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
@@ -10,10 +18,10 @@ export const metadata: Metadata = {
 };
 
 const PLANES = [
-  { name: "Your host", parts: ["One container", "SSH decoy (Cowrie)", "Web login decoy"] },
-  { name: "Ingest", parts: ["Outbound HTTPS", "One key per sensor", "Batches, with retry"] },
-  { name: "Storage", parts: ["PostgreSQL", "Scoped to your team", "Deleted on schedule"] },
-  { name: "Dashboard", parts: ["Session timeline", "ATT&CK techniques", "Email and Slack alerts"] },
+  { name: "Your host", image: host, frames: hostFrames, body: "The decoy runs here, in one container that has no root access.", parts: ["One container", "SSH decoy (Cowrie)", "Web login decoy"] },
+  { name: "Ingest", image: ingest, frames: ingestFrames, body: "The sensor sends events out. Nothing connects back in.", parts: ["Outbound HTTPS", "One key per sensor", "Batches, with retry"] },
+  { name: "Storage", image: storage, frames: storageFrames, body: "Every record belongs to one team, and old ones are deleted.", parts: ["PostgreSQL", "Scoped to your team", "Deleted on schedule"] },
+  { name: "Dashboard", image: dashboard, frames: dashboardFrames, body: "You read each session in order, with the techniques it matched.", parts: ["Session timeline", "ATT&CK techniques", "Email and Slack alerts"] },
 ];
 
 const CAPABILITIES = [
@@ -45,22 +53,25 @@ export default function ArchitecturePage() {
       </section>
 
       <section className="mx-auto max-w-[1200px] px-6 pb-[clamp(4rem,8vw,7rem)]" aria-labelledby="planes">
-        <h2 id="planes" className="sr-only">Platform planes</h2>
-        <ol data-reveal-group className="grid gap-px overflow-hidden rounded-panel border bg-border md:grid-cols-4">
-          {PLANES.map((plane, i) => (
-            <li key={plane.name} className="relative flex flex-col gap-4 bg-surface p-6 transition-[background-color] duration-150 hover:bg-surface-2">
-              <span data-draw aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 origin-left bg-accent" />
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-ink">{plane.name}</span>
-                {i < PLANES.length - 1 && (
-                  <CaretRight size={14} className="hidden text-ink-subtle md:block" aria-hidden="true" />
-                )}
+        <h2 id="planes" className="text-display text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.015em] text-ink">
+          From your host to your dashboard
+        </h2>
+        {/* One rail runs through every row: the path an event takes. */}
+        <ol className="mt-10">
+          {PLANES.map((plane) => (
+            <li key={plane.name} className="relative grid items-center gap-6 py-8 pl-8 md:grid-cols-[5fr_7fr] md:gap-12 md:pl-12">
+              <span aria-hidden="true" className="absolute inset-y-0 left-0 w-0.5 bg-border" />
+              <span data-rail aria-hidden="true" className="absolute inset-y-0 left-0 w-0.5 origin-top bg-accent" />
+              <div>
+                <h3 className="text-display text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.15] font-semibold tracking-[-0.015em] text-ink">{plane.name}</h3>
+                <p className="mt-3 max-w-[38ch] text-[17px] leading-relaxed text-ink-muted">{plane.body}</p>
+                <ul className="mt-5 flex flex-col gap-1.5 font-mono text-sm text-ink-muted">
+                  {plane.parts.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
               </div>
-              <ul className="flex flex-col gap-1.5 font-mono text-sm text-ink-muted">
-                {plane.parts.map((p) => (
-                  <li key={p}>{p}</li>
-                ))}
-              </ul>
+              <Sequence image={plane.image} frames={plane.frames} className="order-first mx-auto w-full max-w-[560px] md:order-none" />
             </li>
           ))}
         </ol>

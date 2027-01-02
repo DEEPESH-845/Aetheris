@@ -1,11 +1,21 @@
 "use client";
 
 import { useState } from "react";
+import type { StaticImageData } from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check } from "@phosphor-icons/react";
 import { SignInButton, useAuth } from "@clerk/nextjs";
+import free from "@/components/marketing/assets/plan-free.webp";
+import freeFrames from "@/components/marketing/assets/plan-free-frames.webp";
+import starter from "@/components/marketing/assets/plan-starter.webp";
+import starterFrames from "@/components/marketing/assets/plan-starter-frames.webp";
+import pro from "@/components/marketing/assets/plan-pro.webp";
+import proFrames from "@/components/marketing/assets/plan-pro-frames.webp";
+import business from "@/components/marketing/assets/plan-business.webp";
+import businessFrames from "@/components/marketing/assets/plan-business-frames.webp";
 import { PageReveal } from "@/components/marketing/PageReveal";
+import { Sequence } from "@/components/marketing/Sequence";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatNumber } from "@/lib/format";
@@ -26,11 +36,11 @@ const features = (id: PlanId) => {
   ];
 };
 
-const plans: { id: PlanId; name: string; price: string; period: string; description: string; cta: string; recommended?: boolean }[] = [
-  { id: "FREE", name: "Free", price: "$0", period: "forever", description: "One decoy, to see who comes knocking.", cta: "Get started" },
-  { id: "STARTER", name: "Starter", price: "$29", period: "per month", description: "A decoy on each of a few networks.", cta: "Start free trial" },
-  { id: "PRO", name: "Pro", price: "$99", period: "per month", description: "For teams that review sessions together.", cta: "Start free trial", recommended: true },
-  { id: "BUSINESS", name: "Business", price: "$299", period: "per month", description: "Many sites, with a year of history.", cta: "Start free trial" },
+const plans: { id: PlanId; image: StaticImageData; frames: StaticImageData; name: string; price: string; period: string; description: string; cta: string; recommended?: boolean }[] = [
+  { id: "FREE", image: free, frames: freeFrames, name: "Free", price: "$0", period: "forever", description: "One decoy, to see who comes knocking.", cta: "Get started" },
+  { id: "STARTER", image: starter, frames: starterFrames, name: "Starter", price: "$29", period: "per month", description: "A decoy on each of a few networks.", cta: "Start free trial" },
+  { id: "PRO", image: pro, frames: proFrames, name: "Pro", price: "$99", period: "per month", description: "For teams that review sessions together.", cta: "Start free trial", recommended: true },
+  { id: "BUSINESS", image: business, frames: businessFrames, name: "Business", price: "$299", period: "per month", description: "Many sites, with a year of history.", cta: "Start free trial" },
 ];
 
 export default function PricingPage() {
@@ -123,6 +133,8 @@ export default function PricingPage() {
             key={plan.id}
             className={cn("flex flex-col rounded-panel border bg-surface p-6 transition-[background-color,border-color] duration-150 hover:bg-surface-2", plan.recommended ? "border-accent" : "hover:border-border-strong")}
           >
+            {/* One lit decoy for each sensor in the plan, on a floor with room for fifty. */}
+            <Sequence image={plan.image} frames={plan.frames} mode="play" className="-mx-2 -mt-5 mb-1" />
             <div className="flex items-center justify-between">
               <h2 className="text-base font-medium text-ink">{plan.name}</h2>
               {plan.recommended && <Badge variant="accent">Recommended</Badge>}

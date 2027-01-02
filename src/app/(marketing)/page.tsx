@@ -8,10 +8,7 @@ export default function LandingPage() {
     <>
       <Hero />
       <HowItWorks />
-      {/* Opaque block: the scene behind it pauses while this fills the viewport. */}
-      <div data-scene-cover className="bg-bg">
-        <Capabilities />
-      </div>
+      <Capabilities />
       <SandboxCta />
     </>
   );

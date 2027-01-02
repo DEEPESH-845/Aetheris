@@ -1,7 +1,6 @@
 import { SiteHeader } from "@/components/marketing/SiteHeader";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { SmoothScroll } from "@/components/marketing/SmoothScroll";
-import { DeceptionScene } from "@/components/marketing/scene/DeceptionScene";
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -15,8 +14,6 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
           <SiteFooter />
         </div>
       </SmoothScroll>
-      {/* After SmoothScroll so its ScrollTriggers are created once the smoother exists. */}
-      <DeceptionScene />
     </>
   );
 }
