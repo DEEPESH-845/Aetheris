@@ -5,12 +5,17 @@ export interface DecoyEventView {
 }
 export type DecoyData = Partial<Record<"username" | "password" | "input" | "url" | "sha256" | "method" | "path" | "userAgent", string>>;
 
+/** Matches a program only where a shell would run it, so `grep id` or `chmod +w` does not count as discovery. */
+const runs = (names: string) =>
+  new RegExp(`(?:^|[;&|(\`\\n]|\\b(?:sudo|busybox|nohup|exec|xargs|then|do)\\s|-c\\s+["'])\\s*(?:[^\\s;&|(]*/)?(?:${names})(?![\\w./-])`);
+
 const COMMAND_RULES: [RegExp, string, string][] = [
-  [/\b(wget|curl|tftp|ftpget|scp)\b/, "T1105", "Ingress Tool Transfer"],
-  [/\b(uname|lscpu|nproc|hostname)\b|\/proc\/(cpuinfo|meminfo|version)/, "T1082", "System Information Discovery"],
-  [/\b(whoami|id|w|who|last)\b/, "T1033", "System Owner/User Discovery"],
-  [/\b(ps|top|pgrep)\b/, "T1057", "Process Discovery"],
-  [/\b(ifconfig|netstat|ss|route)\b|\bip\s+(a|addr|r|route)\b/, "T1016", "System Network Configuration Discovery"],
+  [runs("wget|curl|tftp|ftpget|scp"), "T1105", "Ingress Tool Transfer"],
+  [runs("uname|lscpu|nproc|hostname"), "T1082", "System Information Discovery"],
+  [/\/proc\/(cpuinfo|meminfo|version)/, "T1082", "System Information Discovery"],
+  [runs("whoami|id|w|who|last"), "T1033", "System Owner/User Discovery"],
+  [runs("ps|top|pgrep"), "T1057", "Process Discovery"],
+  [runs("ifconfig|netstat|ss|route|ip\\s+(?:a|addr|r|route)"), "T1016", "System Network Configuration Discovery"],
   [/authorized_keys/, "T1098.004", "SSH Authorized Keys"],
   [/\bcrontab\b|\/etc\/cron/, "T1053.003", "Cron"],
   [/\/etc\/shadow/, "T1003.008", "/etc/passwd and /etc/shadow"],

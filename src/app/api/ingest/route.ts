@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { alertNewSession } from "@/server/alerts";
+import { alertBatch } from "@/server/alerts";
 import { ingest, ingestSchema } from "@/server/ingest";
 
 const MAX_BYTES = 2_000_000;
@@ -18,9 +18,7 @@ export async function POST(req: Request) {
   const result = await ingest(key, parsed.data.events);
   if (!result) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
-  if (result.opened[0]) {
-    // The events are stored; an alert failure must not make the sensor resend them.
-    await alertNewSession(result, result.opened[0]).catch((err) => console.error("alert failed", err));
-  }
+  // The events are stored; an alert failure must not make the sensor resend them.
+  await alertBatch(result).catch((err) => console.error("alert failed", err));
   return NextResponse.json({ stored: result.stored, dropped: result.dropped });
 }

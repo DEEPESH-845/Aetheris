@@ -1,12 +1,12 @@
 # Aetheris: Context for the Next Session
 
-Updated 2026-12-28.
+Updated 2027-01-02.
 Read this file first, then `docs/audit/2026-09-15-phase0-synthesis.md` for the original findings.
 
 ## 1. Where things stand
 
-Phases 1 and 2 are merged to `main`.
-Phase 3 (the real sensor) and the launch copy are on branch `phase3-real-sensor`.
+Phases 1, 2 and 3 (the real sensor) are merged to `main`.
+Trustworthy alerts are on branch `phase4-trustworthy-alerts`, see section 4.
 
 ### What the product is today
 
@@ -46,11 +46,12 @@ The reasoning and competitor table are in synthesis section 5.
 
 Status 2026-09-15: items 1 to 8 landed on branch `phase2-core-product` (eight commits on top of Phase 1).
 Item 9 is a decision, see below.
-Two things need Deepesh's hands:
+These need Deepesh's hands:
 
 - Install the Resend marketplace integration (`vercel integration add resend`) so invites are emailed; until then the members page shows a copyable invite link.
 - Rename the Clerk application from "My Application" and upload a logo in the Clerk dashboard; the sign-in card reads the name from there.
-- Production env is missing `DATABASE_URL`, `CRON_SECRET`, `NEXT_PUBLIC_APP_URL` and the Stripe keys (`vercel env ls production` shows only the Clerk keys and the backend URL). `src/env.ts` refuses to boot without `DATABASE_URL`.
+- Production env is missing `CRON_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`, `NEXT_PUBLIC_APP_URL` and the Stripe keys (checked with `vercel env ls production`). Until they are set, no alert email is sent and neither the retention job nor the sensor check runs.
+- Production still uses Clerk development keys (`pk_test_`).
 
 Ordered by value.
 Each item is small enough to land in one session.
@@ -69,6 +70,15 @@ Each item is small enough to land in one session.
 
 Built on 2026-12-28: sensor container, per-sensor keys, ingest route with daily limits, sessions, alerts, retention, and the Sensors and Sessions pages.
 The keys live on the `Sensor` row, so the unused `ApiKey` model was not needed.
+
+Trustworthy alerts, built on 2027-01-02:
+
+- A login or first command is reported at once, outside the 15 minute quiet window for connections. Limits: one per session, one per address per 15 minutes, ten per sensor per hour.
+- A sensor silent for more than 10 minutes, its return, and a reached daily limit are each reported once.
+- `GET /api/cron/sensors` finds silent sensors and closes sessions idle for an hour. `.github/workflows/sensor-check.yml` calls it, because Vercel's Hobby plan allows only daily crons. It needs the `APP_URL` repository variable and the `CRON_SECRET` secret.
+- GitHub can start scheduled runs late and stops them after 60 days without repository activity.
+- `tests/evals/` replays attack scenarios and scores technique rules on labelled commands. Extend it before changing alert or technique rules.
+- Known limit: after the daily event limit, new events are still dropped, logins included. The team is told, but the login itself is not recorded.
 
 Goal to measure: sensors with at least one real session, within ten minutes of signup.
 

@@ -44,6 +44,8 @@ function SensorStatus({ lastSeenAt, now }: { lastSeenAt: Date | string | null; n
   );
 }
 
+const DELIVERY = { sent: "sent", failed: "could not be delivered", off: "not set up" };
+
 function AlertsPanel() {
   const alerts = api.sensor.getAlerts.useQuery();
   const [draft, setDraft] = useState<string | null>(null);
@@ -54,7 +56,8 @@ function AlertsPanel() {
     },
   });
   const value = draft ?? alerts.data?.slackUrl ?? "";
-  const error = save.error ?? alerts.error;
+  const test = api.sensor.testAlerts.useMutation();
+  const error = save.error ?? alerts.error ?? test.error;
 
   return (
     <Panel>
@@ -67,7 +70,7 @@ function AlertsPanel() {
         }}
       >
         <p className="max-w-[70ch] text-sm text-ink-muted">
-          Owners and admins get an email when a sensor records a new session, at most once per sensor every 15 minutes. Add a Slack incoming webhook to post there too.
+          Owners and admins get an email when someone logs in to a decoy, when a sensor goes offline or reaches its daily limit, and when someone connects. Connections are grouped for 15 minutes per sensor. Add a Slack incoming webhook to post there too.
         </p>
         <Label htmlFor="slack-url">Slack webhook URL</Label>
         <div className="flex flex-col gap-2 md:flex-row">
@@ -86,10 +89,18 @@ function AlertsPanel() {
           <Button type="submit" variant="secondary" disabled={draft === null || save.isPending}>
             {save.isPending ? "Saving…" : "Save"}
           </Button>
+          <Button type="button" variant="ghost" disabled={!alerts.data || draft !== null || test.isPending} onClick={() => test.mutate()}>
+            {test.isPending ? "Sending…" : "Send test alert"}
+          </Button>
         </div>
         {error && (
           <p className="text-xs text-danger" role="alert">
             {error.message}
+          </p>
+        )}
+        {test.data && (
+          <p className="text-xs text-ink-muted" role="status">
+            Email: {DELIVERY[test.data.email]}. Slack: {DELIVERY[test.data.slack]}.
           </p>
         )}
         {save.isSuccess && draft === null && (

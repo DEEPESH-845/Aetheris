@@ -49,6 +49,7 @@ export async function ingest(key: string, incoming: IngestEvent[], now = new Dat
       });
       const knownIds = new Set(known.map((s) => s.externalId));
       const opened: IngestEvent[] = [];
+      const logins: { id: string; ip: string; protocol: string }[] = [];
       let stored = 0;
 
       for (const [externalId, list] of bySession) {
@@ -58,7 +59,8 @@ export async function ingest(key: string, incoming: IngestEvent[], now = new Dat
         const patch = {
           lastEventAt,
           ...(list.some((e) => e.kind === "login_success") && { loggedIn: true }),
-          ...(list.some((e) => e.kind === "disconnect") && { endedAt: lastEventAt }),
+          // Null reopens a session the sensor check closed as stale.
+          endedAt: list.some((e) => e.kind === "disconnect") ? lastEventAt : null,
         };
         const session = await tx.decoySession.upsert({
           where: { sensorId_externalId: { sensorId: sensor.id, externalId } },
@@ -72,10 +74,12 @@ export async function ingest(key: string, incoming: IngestEvent[], now = new Dat
         });
         stored += count;
         if (!knownIds.has(externalId)) opened.push(list[0]);
+        // A command needs a login first, and gives a failed login alert another chance.
+        if (list.some((e) => e.kind === "login_success" || e.kind === "command")) logins.push({ id: session.id, ip: list[0].ip, protocol: list[0].protocol });
       }
 
-      await tx.sensor.update({ where: { id: sensor.id }, data: { lastSeenAt: now, usageDay: today, usageCount: used + stored } });
-      return { sensorId: sensor.id, sensorName: sensor.name, orgId: sensor.orgId, stored, dropped: incoming.length - events.length, opened };
+      await tx.sensor.update({ where: { id: sensor.id }, data: { lastSeenAt: now, offlineAlertAt: null, usageDay: today, usageCount: used + stored } });
+      return { sensorId: sensor.id, sensorName: sensor.name, orgId: sensor.orgId, stored, dropped: incoming.length - events.length, opened, logins, wasOffline: sensor.offlineAlertAt !== null };
     },
     { timeout: 15_000 },
   );

@@ -1,0 +1,23 @@
+name: Sensor check
+
+# Vercel's Hobby plan runs cron jobs only once a day, so the offline check is triggered from here.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency: sensor-check
+
+jobs:
+  check:
+    # Off until the APP_URL repository variable is set.
+    if: vars.APP_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - env:
+          APP_URL: ${{ vars.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: curl -fsS --max-time 60 --retry 2 -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/cron/sensors"

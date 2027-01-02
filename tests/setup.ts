@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { assertLocalDatabase } from "./local-database";
 
 // Next skips .env.local when NODE_ENV=test, so load it by hand. Real env (CI) always wins.
 try {
@@ -9,6 +10,9 @@ try {
 } catch {
   // no .env.local: rely on the process environment
 }
+
+// Setup runs before any test file is imported, so this stops the run before Prisma can connect.
+assertLocalDatabase(process.env.DATABASE_URL);
 
 // Billing tests stub Stripe; these only need to be present.
 process.env.STRIPE_SECRET_KEY ||= "sk_test_stub";

@@ -208,6 +208,10 @@ model Sensor {
   keyPrefix   String
   lastSeenAt  DateTime?
   lastAlertAt DateTime?
+  // Set while the team knows the sensor is offline; cleared by its next report.
+  offlineAlertAt DateTime?
+  // The UTC day whose "limit reached" alert went out.
+  limitAlertDay  String @default("")
   // Daily event quota: usageCount applies to usageDay (UTC, YYYY-MM-DD) only.
   usageDay    String    @default("")
   usageCount  Int       @default(0)
@@ -230,12 +234,16 @@ model DecoySession {
   startedAt   DateTime
   lastEventAt DateTime
   endedAt     DateTime?
+  // When the team was told about a login in this session.
+  alertedAt   DateTime?
 
   org    Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
   sensor Sensor       @relation(fields: [sensorId], references: [id], onDelete: Cascade)
   events DecoyEvent[]
 
   @@unique([sensorId, externalId])
+  @@index([sensorId, alertedAt])
+  @@index([endedAt, lastEventAt])
   @@index([orgId, startedAt])
 }
 
