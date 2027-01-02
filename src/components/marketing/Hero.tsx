@@ -1,62 +1,46 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react";
-import { analyzeSession, type DecoyEventView } from "@/lib/decoy-analysis";
-import { EASE, gsap, ScrollSmoother, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
 import { useReducedMotion } from "@/lib/use-media-query";
-import { Panel, PanelBody, PanelHeader } from "@/components/shared/Panel";
-import { SessionEvents, SessionTechniques } from "@/components/shared/SessionReport";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { OfficeStage } from "./office/OfficeStage";
-import { PracticeTerminal } from "./PracticeTerminal";
+import { EASE, gsap, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
+import tall from "./assets/door-tall.webp";
+import wide from "./assets/door-wide.webp";
+import { doorState } from "./door/door-state";
+import { Practice } from "./Practice";
+import { Stage } from "./Stage";
 
-type Phase = "look" | "inside" | "report";
-type PracticeEvent = DecoyEventView & { id: string; ts: number };
+const DoorCanvas = dynamic(() => import("./door/DoorCanvas"), { ssr: false });
+const redraw = () => doorState.invalidate();
+/** Through the door and facing the servers, before the room has gone fully dark. */
+const INSIDE = 0.86;
 
-// An address reserved for documentation, so it can never be a real person's.
-const INTRUDER = "203.0.113.7";
-
-const event = (kind: string, data: DecoyEventView["data"] = {}): PracticeEvent => ({ id: crypto.randomUUID(), ts: Date.now(), kind, data });
-
-const ENTER = "transition-[opacity,translate] duration-300 ease-out starting:translate-y-2 starting:opacity-0";
-const TITLE = "text-display leading-[1.02] font-semibold tracking-[-0.02em] text-ink outline-none";
-const LEAD = "max-w-[42ch] text-[17px] leading-relaxed text-ink-muted";
-
+/** One door in a wall of locked ones opens for the intruder. Visitors follow by scrolling, or go in and try it themselves. */
 export function Hero() {
   const section = useRef<HTMLElement>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
-  const shown = useRef<Phase>("look");
   const reduce = useReducedMotion();
-  const [phase, setPhase] = useState<Phase>("look");
-  const [events, setEvents] = useState<PracticeEvent[]>([]);
-  const commands = events.filter((e) => e.kind === "command").length;
-  const techniques = useMemo(() => analyzeSession(INTRUDER, events).techniques, [events]);
+  const [failed, setFailed] = useState(false);
+  const [ready, setReady] = useState(false);
+  const showStill = useCallback(() => setFailed(true), []);
+  const open = useCallback(() => setReady(true), []);
+  const [practising, setPractising] = useState(false);
+  const entry = useRef(0);
+  const live = reduce === false && !failed;
 
-  const breakIn = () => {
-    setEvents([event("connect"), event("login_success", { username: "root", password: "123456" })]);
-    setPhase("inside");
+  const goIn = () => {
+    // Removing the pin resets the flight, so remember where the scroll left it.
+    entry.current = doorState.scroll;
+    setPractising(true);
   };
-  const report = () => {
-    setEvents((all) => [...all, event("disconnect")]);
-    setPhase("report");
-  };
 
-  // Each step replaces the one before, so start it at the top and tell screen readers where they are.
-  useEffect(() => {
-    if (shown.current === phase) return;
-    shown.current = phase;
-    const smoother = ScrollSmoother.get();
-    if (smoother) smoother.scrollTo(0, true);
-    else window.scrollTo({ top: 0 });
-    ScrollTrigger.refresh();
-    if (!section.current!.contains(document.activeElement)) heading.current?.focus({ preventScroll: true });
-  }, [phase]);
-
+  // Headline lines rise out of their masks, then body and actions.
   useGSAP(
     () => {
-      if (reduce !== false || phase !== "look") return;
+      if (reduce !== false || practising) return;
       SplitText.create("[data-hero-title]", {
         type: "lines",
         mask: "lines",
@@ -64,109 +48,106 @@ export function Hero() {
         autoSplit: true,
         onSplit: (self) => gsap.from(self.lines, { yPercent: 110, duration: 1.1, stagger: 0.09, ease: EASE }),
       });
-      gsap.from("[data-hero-intro] > *", { y: 18, autoAlpha: 0, duration: 0.9, stagger: 0.08, ease: EASE, delay: 0.35 });
+      gsap.from("[data-hero-copy] > *", { y: 18, autoAlpha: 0, duration: 0.9, stagger: 0.08, ease: EASE, delay: 0.35 });
     },
-    { scope: section, dependencies: [reduce, phase], revertOnUpdate: true },
+    { scope: section, dependencies: [reduce, practising], revertOnUpdate: true },
   );
 
-  // Created once: the copy wrapper stays mounted while the steps inside it change.
+  // The scroll flies the camera through the door.
   useGSAP(
     () => {
-      if (reduce !== false) return;
-      gsap.to("[data-hero-copy]", {
-        y: -60,
-        autoAlpha: 0,
-        ease: "none",
-        scrollTrigger: { trigger: section.current, start: "bottom 60%", end: "bottom 15%", scrub: true },
+      if (!live) return;
+      if (practising) {
+        gsap.fromTo(doorState, { scroll: entry.current }, { scroll: INSIDE, duration: 1.8, ease: "power2.inOut", onUpdate: redraw });
+        return;
+      }
+      gsap
+        .timeline({
+          scrollTrigger: { trigger: section.current, start: "top top", end: "+=130%", pin: true, scrub: 0.6, anticipatePin: 1 },
+        })
+        .fromTo(doorState, { scroll: 0 }, { scroll: 1, duration: 1, ease: "none", onUpdate: redraw }, 0)
+        .to("[data-hero-layer]", { y: -60, autoAlpha: 0, duration: 0.24, ease: "power1.in" }, 0.02);
+      // Without the pin, everything below sits higher.
+      return () => ScrollTrigger.refresh();
+    },
+    { scope: section, dependencies: [live, practising], revertOnUpdate: true },
+  );
+
+  useGSAP(
+    () => {
+      if (!live || !ready) return;
+      gsap.fromTo(doorState, { intro: 0 }, { intro: 1, duration: 4.2, delay: 0.4, ease: "none", onUpdate: redraw });
+
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 1024px) and (hover: hover)", () => {
+        const x = gsap.quickTo(doorState, "leanX", { duration: 1, ease: "power3", onUpdate: redraw });
+        const y = gsap.quickTo(doorState, "leanY", { duration: 1, ease: "power3", onUpdate: redraw });
+        const onMove = (e: PointerEvent) => {
+          x((e.clientX / window.innerWidth - 0.5) * 0.7);
+          y((0.5 - e.clientY / window.innerHeight) * 0.3);
+        };
+        window.addEventListener("pointermove", onMove, { passive: true });
+        return () => window.removeEventListener("pointermove", onMove);
       });
     },
-    { scope: section, dependencies: [reduce], revertOnUpdate: true },
+    { dependencies: [live, ready], revertOnUpdate: true },
   );
 
   return (
-    <section ref={section} data-hero data-phase={phase} className="relative mx-auto flex max-w-[1200px] flex-col-reverse px-6 lg:block lg:min-h-[calc(100dvh-4rem)]">
-      <OfficeStage
-        view={phase === "look" ? "overview" : phase === "inside" ? "decoy" : "report"}
-        recorded={commands}
-        onDecoyClick={phase === "look" ? breakIn : undefined}
-        className="relative -mx-6 mb-8 aspect-[4/3] lg:absolute lg:inset-y-0 lg:my-auto lg:right-[max(-6rem,calc(50%-50vw+10px))] lg:left-[40%] lg:mx-0 lg:mb-0 lg:aspect-auto lg:h-[min(calc(100dvh-4rem),52rem)] lg:[mask-image:linear-gradient(to_right,transparent,black_16%,black_90%,transparent)]"
-      />
+    <section ref={section} data-hero className="relative isolate -mt-16 min-h-dvh overflow-hidden bg-bg">
+      {/* The practice can be taller than the screen, and the scene must not stretch with it. */}
+      <div className={cn("absolute inset-x-0 top-0 -z-10", practising ? "h-dvh" : "h-full")}>
+        {live && <Stage scene={DoorCanvas} onError={showStill} onReady={open} />}
+        {(reduce || failed) && (
+          <picture>
+            <source media="(min-width: 1024px), (min-aspect-ratio: 6/5)" srcSet={wide.src} />
+            <img src={tall.src} alt="" className="absolute inset-0 -z-10 size-full object-cover" />
+          </picture>
+        )}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-bg to-bg/0" />
+        {practising ? (
+          <div key="practice" aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-bg/75 transition-opacity duration-700 starting:opacity-0 lg:bg-bg/55" />
+        ) : (
+          <div
+            key="look"
+            data-hero-layer
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-bg/80 via-bg/50 via-45% to-bg/0 to-60% lg:story-shade landscape:story-shade"
+          />
+        )}
+      </div>
 
-      <div data-hero-copy className="pointer-events-none relative flex flex-col justify-center lg:min-h-[calc(100dvh-4rem)] [&>*]:pointer-events-auto">
-        {phase === "look" && (
-          <div key="look" data-hero-intro className="flex flex-col items-start gap-6 pt-12 pb-8 lg:max-w-[23rem] lg:py-10 xl:max-w-[30rem]">
-            <h1 ref={heading} data-hero-title className={`${TITLE} text-[clamp(2.4rem,3.8vw,3.4rem)]`}>
+      {practising ? (
+        <Practice />
+      ) : (
+        <div
+          data-hero-layer
+          className="mx-auto flex min-h-dvh max-w-[1200px] flex-col justify-start px-6 pt-28 pb-20 sm:pt-32 lg:justify-center lg:pt-16"
+        >
+          <div data-hero-copy className="flex flex-col items-start gap-6 lg:max-w-[44rem]">
+            <h1
+              data-hero-title
+              className="text-display text-[clamp(2.5rem,5.2vw,4.25rem)] leading-[1.02] font-semibold tracking-[-0.02em] text-ink"
+            >
               Attackers break in.
               <br />
               They land in a decoy.
             </h1>
-            <p className={LEAD}>
-              One of these servers is a trap. It looks worth breaking into, records everyone who tries, and alerts you. Try it from the attacker&apos;s side.
+            <p className="max-w-[46ch] text-[17px] leading-relaxed text-ink-muted">
+              Run one container on a spare host. It looks like a server worth breaking into, records everyone who tries, and alerts you.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Button size="lg" onClick={breakIn}>
-                Break into the decoy
-              </Button>
-              <Button size="lg" variant="ghost" className="max-sm:-ml-4" render={<Link href="/dashboard/sensors" />}>
+              <Button size="lg" render={<Link href="/dashboard/sensors" />}>
                 Set up a sensor
                 <ArrowRight aria-hidden="true" />
               </Button>
-            </div>
-          </div>
-        )}
-
-        {phase === "inside" && (
-          <div key="inside" className={`flex flex-col items-start gap-5 pt-10 pb-8 lg:max-w-[30rem] lg:py-10 ${ENTER}`}>
-            <h1 ref={heading} tabIndex={-1} className={`${TITLE} text-[clamp(2rem,3.6vw,2.75rem)]`}>
-              You are the attacker now.
-            </h1>
-            <p className={LEAD}>You guessed a weak password and you are in as root. Look around. To an attacker, this is an ordinary server.</p>
-            <PracticeTerminal onCommand={(input) => setEvents((all) => [...all, event("command", { input })])} onExit={report} />
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-              <Button size="lg" onClick={report} disabled={commands === 0}>
-                See what your team sees
+              <Button size="lg" variant="ghost" onClick={goIn}>
+                Break in yourself
               </Button>
-              <p className="text-sm text-ink-muted">A practice server. What you type stays on this page.</p>
             </div>
           </div>
-        )}
-
-        {phase === "report" && (
-          <div key="report" className={`grid items-end gap-6 pt-10 pb-10 lg:grid-cols-[26rem_minmax(0,1fr)] lg:gap-10 ${ENTER}`}>
-            <div className="flex flex-col items-start gap-5">
-              <h1 ref={heading} tabIndex={-1} className={`${TITLE} text-[clamp(2rem,3.6vw,2.75rem)]`}>
-                This is what your team sees.
-              </h1>
-              <p className={LEAD}>The login set off an alert. Every command after it was recorded and matched to known attacker techniques.</p>
-              <Panel className="w-full">
-                <PanelHeader title="Login on decoy web-01" actions={<span className="text-xs text-ink-muted">Example alert</span>} />
-                <PanelBody className="text-sm text-ink">Someone logged in to decoy web-01 from {INTRUDER} over SSH.</PanelBody>
-              </Panel>
-              <Panel className="w-full">
-                <PanelHeader title="MITRE ATT&CK techniques" />
-                <PanelBody padded={false} className="max-h-60 overflow-y-auto" tabIndex={0} role="region" aria-label="Techniques in your session">
-                  <SessionTechniques techniques={techniques} />
-                </PanelBody>
-              </Panel>
-              <div className="flex flex-wrap gap-3">
-                <Button size="lg" render={<Link href="/dashboard/sensors" />}>
-                  Set up a sensor
-                  <ArrowRight aria-hidden="true" />
-                </Button>
-                <Button size="lg" variant="ghost" onClick={breakIn}>
-                  Break in again
-                </Button>
-              </div>
-            </div>
-            <Panel className="w-full lg:ml-auto lg:max-w-[34rem]">
-              <PanelHeader title="What you did" />
-              <PanelBody padded={false} className="max-h-64 overflow-y-auto" tabIndex={0} role="region" aria-label="Recorded events">
-                <SessionEvents events={events} />
-              </PanelBody>
-            </Panel>
-          </div>
-        )}
-      </div>
+        </div>
+      )}
     </section>
   );
 }
