@@ -206,6 +206,8 @@ model Sensor {
   name        String
   keyHash     String    @unique
   keyPrefix   String
+  // A key of PLACES in src/lib/decoy-state.ts.
+  place       String    @default("office")
   lastSeenAt  DateTime?
   lastAlertAt DateTime?
   // Set while the team knows the sensor is offline; cleared by its next report.

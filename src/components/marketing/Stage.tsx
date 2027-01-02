@@ -1,29 +1,8 @@
 "use client";
 
-import { type ComponentType, Component, useCallback, useEffect, useRef, useState } from "react";
+import { type ComponentType, useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-
-/** React Three Fiber creates its context asynchronously, where no error boundary can see it fail. */
-function hasWebGL(): boolean {
-  const gl = document.createElement("canvas").getContext("webgl2");
-  gl?.getExtension("WEBGL_lose_context")?.loseContext();
-  return gl !== null;
-}
-
-/** A lost download must not take the page down with it. */
-class Boundary extends Component<{ onError: () => void; children: React.ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  componentDidCatch(error: Error) {
-    console.error("Landing scene failed, showing still frames instead", error);
-    this.props.onError();
-  }
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
-}
+import { hasWebGL, KeepFallback } from "@/components/shared/WebGL";
 
 interface StageProps {
   /** The scene, loaded on demand. Calls `onReady` once it has everything it draws. */
@@ -70,9 +49,9 @@ export function Stage({ scene: Scene, onError, onReady }: StageProps) {
       )}
     >
       {near && (
-        <Boundary onError={onError}>
+        <KeepFallback onError={onError}>
           <Scene onReady={show} />
-        </Boundary>
+        </KeepFallback>
       )}
     </div>
   );

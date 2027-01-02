@@ -17,6 +17,7 @@ import {
   ClipboardText,
   Broadcast,
   Terminal,
+  ShareNetwork,
 } from "@phosphor-icons/react";
 
 export interface NavItem {
@@ -25,28 +26,15 @@ export interface NavItem {
   icon: Icon;
 }
 
-const SIMULATION = "Simulation";
+export const SIMULATION = "Simulation";
 
 export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   {
     label: "Live decoys",
     items: [
+      { href: "/dashboard", label: "Network", icon: ShareNetwork },
       { href: "/dashboard/sensors", label: "Sensors", icon: Broadcast },
       { href: "/dashboard/sessions", label: "Sessions", icon: Terminal },
-    ],
-  },
-  {
-    label: SIMULATION,
-    items: [
-      { href: "/dashboard", label: "Command Center", icon: SquaresFour },
-      { href: "/dashboard/monitoring", label: "Threat Monitor", icon: Crosshair },
-      { href: "/dashboard/ai-core", label: "AI Core", icon: Brain },
-      { href: "/dashboard/topology", label: "Network Topology", icon: Graph },
-      { href: "/dashboard/orchestration", label: "Orchestration", icon: Cube },
-      { href: "/dashboard/defensive-ops", label: "Defensive Ops", icon: ShieldCheck },
-      { href: "/dashboard/sandbox", label: "Sandbox Lab", icon: Flask },
-      { href: "/dashboard/analytics", label: "Analytics", icon: ChartBar },
-      { href: "/dashboard/settings", label: "Configuration", icon: GearSix },
     ],
   },
   {
@@ -56,6 +44,20 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
       { href: "/dashboard/admin/members", label: "Team Members", icon: Users },
       { href: "/dashboard/admin/billing", label: "Billing", icon: CreditCard },
       { href: "/dashboard/admin/audit-log", label: "Audit Log", icon: ClipboardText },
+    ],
+  },
+  {
+    label: SIMULATION,
+    items: [
+      { href: "/dashboard/command-center", label: "Command Center", icon: SquaresFour },
+      { href: "/dashboard/monitoring", label: "Threat Monitor", icon: Crosshair },
+      { href: "/dashboard/ai-core", label: "AI Core", icon: Brain },
+      { href: "/dashboard/topology", label: "Network Topology", icon: Graph },
+      { href: "/dashboard/orchestration", label: "Orchestration", icon: Cube },
+      { href: "/dashboard/defensive-ops", label: "Defensive Ops", icon: ShieldCheck },
+      { href: "/dashboard/sandbox", label: "Sandbox Lab", icon: Flask },
+      { href: "/dashboard/analytics", label: "Analytics", icon: ChartBar },
+      { href: "/dashboard/settings", label: "Configuration", icon: GearSix },
     ],
   },
 ];

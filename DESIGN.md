@@ -90,6 +90,7 @@ No uppercase tracked labels except table column headers (12px, weight 500, `--in
 4px base grid.
 
 - Dashboard shell: sidebar 240px (collapsible to 56px icon rail), top bar 52px, content padding 24px, panel gap 16px.
+  The "Simulation" group comes last and is folded until the user opens it or is on one of its pages.
 - Panel padding: 16px; dense tables and feeds: 12px rows.
 - Marketing: container `max-w-[1200px]`, section padding `clamp(4rem, 8vw, 7rem)`, side gutter 24px.
 - Body prose max 65ch.
@@ -127,6 +128,14 @@ Product micro-interactions, each tied to a state change:
 - Reasoning rail: the connector fills green as each phase completes.
 - Buttons compress to 97% while pressed. A trailing icon on a large button moves 2px on hover.
 
+The dashboard home is a 3D model of the customer's network: three places (internet edge, office, cloud) with their decoys on them, baked by `scripts/network-scene.py`.
+Solid means reporting, a dashed outline means offline or not started, amber lights mean someone connected, red lights mean someone logged in.
+Every state is also a text badge in the list beside it, and every action in the model also exists in HTML, so the model is hidden from assistive tech and left out without WebGL.
+The heading is one sentence with the most urgent state.
+The camera moves in (600ms) only when the user picks a decoy, and a frame is drawn only when something changes.
+
+Session replay shows recorded events one by one, with gaps held between 0.2 and 1.5 seconds.
+
 Dashboard code imports GSAP from `src/lib/gsap-core.ts`, marketing code from `src/lib/gsap.ts`, so the scroll and text plugins stay out of the dashboard bundle.
 
 Marketing (landing page): motion is the product story, driven by GSAP and one three.js scene.
@@ -153,6 +162,10 @@ Code moves only the camera, the lamp levels, the two lines and the monitor, all 
   Headline lines rise out of line masks (1.1s, 90ms stagger, `expo.out`), body and actions follow.
   Geometry, daylight and the light at three door angles are baked by `assets/blender/doorway.py`; the browser blends between the angles.
   Everything it shows at a given moment comes from `door/door-path.ts`.
+- Practice: "Break in yourself" flies the camera through the same door (1.8s, `power2.inOut`) and replaces the headline with a shell, then with the report of what was typed.
+  The input works and its answers are scripted, and it is always badged "Practice", which is why it is not a "fake terminal".
+  The report runs the same technique rules and uses the same components as the session page in the dashboard.
+  The pin is off while practising. Under reduced motion and without WebGL the still stays behind it.
 - The server room loads one screen before it is reached.
 - How it works: pinned for 400vh; scroll scrubs the camera through lure, connect, deceive and report, resting on each while its copy is read. Progress hairlines under the steps fill in amber and are buttons that scroll to their stage.
 - Site header: one amber underline rests on the current page and follows the pointer or keyboard focus.

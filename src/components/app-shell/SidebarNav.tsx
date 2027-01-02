@@ -1,15 +1,15 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SidebarSimple } from "@phosphor-icons/react";
+import { CaretRight, SidebarSimple } from "@phosphor-icons/react";
 import { useSimulationStore } from "@/store/useSimulationStore";
 import { BrandMark } from "@/components/shared/BrandMark";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { EASE, gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap-core";
 import { cn } from "@/lib/utils";
-import { NAV_GROUPS, isActiveRoute, isSimulatedRoute, threatTone } from "@/lib/nav";
+import { NAV_GROUPS, SIMULATION, isActiveRoute, isSimulatedRoute, threatTone } from "@/lib/nav";
 
 interface SidebarNavProps {
   collapsed?: boolean;
@@ -23,13 +23,17 @@ export function SidebarNav({ collapsed = false, onToggle, onNavigate, className 
   const globalThreatScore = useSimulationStore((s) => s.globalThreatScore);
   const tone = threatTone(globalThreatScore);
 
+  // Folded unless the user is on one of its pages or opened it, so real pages come first.
+  const [unfolded, setUnfolded] = useState<boolean | null>(null);
+  const showSimulation = collapsed || (unfolded ?? isSimulatedRoute(pathname));
+
   const nav = useRef<HTMLElement>(null);
   const indicator = useRef<HTMLSpanElement>(null);
 
   // One selection marker that slides between items instead of blinking from row to row.
   useGSAP(
     () => {
-      const link = nav.current!.querySelector<HTMLElement>('[aria-current="page"]');
+      const link = nav.current!.querySelector<HTMLElement>('ul:not([hidden]) [aria-current="page"]');
       if (!link) {
         gsap.set(indicator.current, { autoAlpha: 0 });
         return;
@@ -43,7 +47,7 @@ export function SidebarNav({ collapsed = false, onToggle, onNavigate, className 
         overwrite: true,
       });
     },
-    { dependencies: [pathname, collapsed] },
+    { dependencies: [pathname, collapsed, showSimulation] },
   );
 
   return (
@@ -80,10 +84,21 @@ export function SidebarNav({ collapsed = false, onToggle, onNavigate, className 
         />
         {NAV_GROUPS.map((group) => (
           <div key={group.label}>
-            {!collapsed && (
-              <p className="mb-1 px-2 text-xs font-medium text-ink-subtle">{group.label}</p>
-            )}
-            <ul className="flex flex-col gap-0.5">
+            {!collapsed &&
+              (group.label === SIMULATION ? (
+                <button
+                  type="button"
+                  aria-expanded={showSimulation}
+                  onClick={() => setUnfolded(!showSimulation)}
+                  className="mb-1 flex h-7 w-full items-center justify-between rounded-control px-2 text-xs font-medium text-ink-subtle transition-[background-color,color] duration-150 hover:bg-surface-2/60 hover:text-ink"
+                >
+                  {group.label}
+                  <CaretRight size={12} aria-hidden="true" className={cn("transition-transform duration-150", showSimulation && "rotate-90")} />
+                </button>
+              ) : (
+                <p className="mb-1 px-2 text-xs font-medium text-ink-subtle">{group.label}</p>
+              ))}
+            <ul className="flex flex-col gap-0.5" hidden={group.label === SIMULATION && !showSimulation}>
               {group.items.map((item) => {
                 const active = isActiveRoute(pathname, item.href);
                 const link = (
